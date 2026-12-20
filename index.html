@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Espaço de Leitura</title>
+
+  <!-- Fontes literárias elegantes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================
+       1. PALETA DE CORES (fácil de editar para mudar o visual!)
+       ========================================================== */
+    :root {
+      --bg-papel: #F6F1E7;        /* Papel creme antigo */
+      --bg-cartao: #FCF9F2;       /* Fundo suave dos cartões */
+      --bg-sidebar: #EFE8D8;      /* Fundo do menu lateral */
+      --cafe: #3A2E25;            /* Texto principal e café profundo */
+      --cafe-suave: #6B5B4E;      /* Textos secundários */
+      --terracota: #A65D43;       /* Destaque quente (terracota/vinho) */
+      --oliva: #5B6B4F;           /* Destaque botânico (verde-oliva) */
+      --borda: #DED5C2;           /* Linhas sutis de caderno */
+      --sombra: 0 4px 16px rgba(58, 46, 37, 0.06);
+      --raio: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-papel);
+      color: var(--cafe);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Lora', serif;
+    }
+
+    /* ==========================================================
+       2. MENU LATERAL FIXO À ESQUERDA
+       ========================================================== */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--borda);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      flex-shrink: 0;
+      transition: margin-left 0.25s ease;
+    }
+
+    .brand {
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--borda);
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      color: var(--cafe);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--cafe-suave);
+      margin-top: 4px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--cafe-suave);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(58, 46, 37, 0.06);
+      color: var(--cafe);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-cartao);
+      color: var(--terracota);
+      box-shadow: 0 2px 6px rgba(58, 46, 37, 0.06);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--borda);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: var(--oliva);
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .action-btn.outline {
+      background: transparent;
+      color: var(--cafe);
+      border: 1px solid var(--borda);
+    }
+
+    .action-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* ==========================================================
+       3. ÁREA PRINCIPAL DE CONTEÚDO
+       ========================================================== */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+    }
+
+    .topbar {
+      height: 60px;
+      border-bottom: 1px solid var(--borda);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(246, 241, 231, 0.9);
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-family: 'Lora', serif;
+      font-size: 1.15rem;
+      color: var(--cafe);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      color: var(--cafe);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-sidebar);
+    }
+
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px;
+    }
+
+    .tab-panel {
+      display: none;
+      max-width: 880px;
+      margin: 0 auto;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 24px;
+      box-shadow: var(--sombra);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+      color: var(--cafe);
+    }
+
+    .card p {
+      color: var(--cafe-suave);
+      line-height: 1.65;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(91, 107, 79, 0.14);
+      color: var(--oliva);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* ==========================================================
+       4. PAINEL LATERAL FIXO DE POST-ITS (DIREITA)
+       ========================================================== */
+    .postit-panel {
+      width: 280px;
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--borda);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: margin-right 0.25s ease;
+    }
+
+    .postit-panel h3 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: var(--cafe);
+    }
+
+    .postit-input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--borda);
+      background: #FFFDF6;
+      font-family: inherit;
+      font-size: 0.85rem;
+      resize: none;
+      margin-bottom: 8px;
+      color: var(--cafe);
+    }
+
+    .postit-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .postit-item {
+      background: #F6E6A9;
+      border: 1px solid #E5D188;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #463A26;
+      position: relative;
+      box-shadow: 0 3px 8px rgba(58, 46, 37, 0.08);
+    }
+
+    .postit-item button {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: #7A6741;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    /* ==========================================================
+       5. MODO FOCO / PAINÉIS RECOLHIDOS
+       ========================================================== */
+    body.focus-mode .sidebar {
+      margin-left: -240px;
+    }
+    body.focus-mode .postit-panel {
+      margin-right: -280px;
+    }
+    body.hide-postits .postit-panel {
+      margin-right: -280px;
+    }
+
+    @media (max-width: 900px) {
+      .postit-panel {
+        display: none;
+      }
+      .sidebar {
+        width: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Menu Lateral Esquerdo -->
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Meu Espaço</h1>
+      <p>Caderno & biblioteca pessoal</p>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-btn active" data-tab="inicio">🌿 Início</button>
+      <button class="nav-btn" data-tab="estante">📚 Estante</button>
+      <button class="nav-btn" data-tab="diario">✒️ Diário & Resenhas</button>
+      <button class="nav-btn" data-tab="citacoes">❝ Citações</button>
+      <button class="nav-btn" data-tab="mural">📌 Mural de Post-its</button>
+      <button class="nav-btn" data-tab="leitor">📖 Leitor de Arquivos</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="action-btn outline" id="btnToggleFocus">🖥️ Modo Foco</button>
+    </div>
+  </aside>
+
+  <!-- Área Central -->
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-title" id="topbarTitle">Início</div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnTogglePostits">📌 Post-its</button>
+      </div>
+    </header>
+
+    <div class="content-scroll">
+      <section class="tab-panel active" id="tab-inicio">
+        <div class="card">
+          <span class="badge">Base pronta</span>
+          <h2>Bem-vinda ao seu espaço de leitura</h2>
+          <p>
+            Esta é a sua estrutura inicial limpa, já no clima <strong>papel creme, café, terracota e verde-oliva</strong>.
+            A partir daqui podemos ir encaixando cada função aos poucos — no seu ritmo e com a sua cara!
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Próximos passos sugeridos</h2>
+          <p>
+            • Mudar o nome do app e os textos de boas-vindas.<br />
+            • Adicionar a <strong>Estante</strong> com progresso e meias estrelas.<br />
+            • Criar o <strong>Diário & Resenhas</strong> com humores e tags.<br />
+            • Ligar o <strong>Leitor de PDF / EPUB</strong> com caneta e post-its na página.
+          </p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-estante">
+        <div class="card">
+          <h2>📚 Estante</h2>
+          <p>Espaço reservado para os seus livros (Lendo, Lido, Quero Ler), barra de progresso de páginas e avaliação com meias estrelas.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-diario">
+        <div class="card">
+          <h2>✒️ Diário & Resenhas</h2>
+          <p>Espaço reservado para suas reflexões literárias, roteiros de vídeo e registros com tags de humor.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-citacoes">
+        <div class="card">
+          <h2>❝ Citações Favoritas</h2>
+          <p>Espaço reservado para guardar trechos marcantes com o nome do livro e o número da página.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-mural">
+        <div class="card">
+          <h2>📌 Mural de Post-its</h2>
+          <p>Espaço reservado para o painel de cortiça onde você vai poder arrastar e organizar seus post-its coloridos.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-leitor">
+        <div class="card">
+          <h2>📖 Leitor de Arquivos</h2>
+          <p>Espaço reservado para abrir PDF, EPUB, TXT e imagens, riscar nas páginas e colar notas durante a leitura.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Painel Lateral Fixo de Post-its -->
+  <aside class="postit-panel">
+    <h3>Post-its rápidos</h3>
+    <textarea class="postit-input" id="postitText" rows="3" placeholder="Anote uma ideia ou trecho..."></textarea>
+    <button class="action-btn" id="btnAddPostit">+ Colar Post-it</button>
+    <div class="postit-list" id="postitList"></div>
+  </aside>
+
+  <script>
+    // Navegação entre abas
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    const topbarTitle = document.getElementById('topbarTitle');
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        navButtons.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${target}`).classList.add('active');
+        topbarTitle.textContent = btn.textContent.replace(/^[^\s]+\s/, '');
+      });
+    });
+
+    // Modo Foco (esconde os dois menus laterais)
+    document.getElementById('btnToggleFocus').addEventListener('click', () => {
+      document.body.classList.toggle('focus-mode');
+    });
+
+    // Mostrar / esconder painel de post-its
+    document.getElementById('btnTogglePostits').addEventListener('click', () => {
+      document.body.classList.toggle('hide-postits');
+    });
+
+    // Post-its rápidos salvos no navegador (localStorage)
+    const postitKey = 'espaco_leitura_postits_v1';
+    const postitList = document.getElementById('postitList');
+    const postitText = document.getElementById('postitText');
+
+    function carregarPostits() {
+      const salvos = JSON.parse(localStorage.getItem(postitKey) || '[]');
+      postitList.innerHTML = '';
+      salvos.forEach((texto, index) => {
+        const div = document.createElement('div');
+        div.className = 'postit-item';
+        div.textContent = texto;
+        const del = document.createElement('button');
+        del.textContent = '✕';
+        del.onclick = () => removerPostit(index);
+        div.appendChild(del);
+        postitList.appendChild(div);
+      });
+    }
+
+    function adicionarPostit() {
+      const texto = postitText.value.trim();
+      if (!texto) return;
+      const salvos = JSON.parse(localStorage.getItem(postitKey) || '[]');
+      salvos.unshift(texto);
+      localStorage.setItem(postitKey, JSON.stringify(salvos));
+      postitText.value = '';
+      carregarPostits();
+    }
+
+    function removerPostit(index) {
+      const salvos = JSON.parse(localStorage.getItem(postitKey) || '[]');
+      salvos.splice(index, 1);
+      localStorage.setItem(postitKey, JSON.stringify(salvos));
+      carregarPostits();
+    }
+
+    document.getElementById('btnAddPostit').addEventListener('click', adicionarPostit);
+    carregarPostits();
+  </script>
+</body>
+</html>
