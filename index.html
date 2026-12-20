@@ -361,7 +361,7 @@
         <div class="card shelf-header">
           <div>
             <h2>📚 Estante de Obras &amp; Documentos</h2>
-            <p>EPUB, PDF, TXT, MD, HTML e imagens entram aqui com capa, título ao lado, média de estrelas e progresso.</p>
+            <p>EPUB, PDF, TXT, MD, HTML e imagens ficam salvos localmente para reabrir sem perder a obra.</p>
           </div>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <span class="shelf-stats" id="shelfAverageLabel">Média geral: —</span>
@@ -498,12 +498,16 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_SHELF = 'obraslidas_estante_v4';
-    const STORAGE_POSTITS = 'obraslidas_postits_v4';
-    const STORAGE_DRAWINGS = 'obraslidas_drawings_v4';
-    const STORAGE_JOURNAL = 'obraslidas_diario_v4';
+    const STORAGE_SHELF = 'obraslidas_estante_v5';
+    const STORAGE_POSTITS = 'obraslidas_postits_v5';
+    const STORAGE_DRAWINGS = 'obraslidas_drawings_v5';
+    const STORAGE_JOURNAL = 'obraslidas_diario_v5';
+    const DB_NAME = 'obraslidas_arquivos_db';
+    const DB_STORE = 'files';
 
     const sessionFiles = new Map();
+    let dbPromise = null;
+    let currentObjectUrl = '';
     let currentDocId = '';
     let currentDocName = '';
     let currentDocType = null;
@@ -515,6 +519,61 @@
     let isDrawing = false;
     let editingEntryId = null;
     let draftOverlays = [];
+
+    function openFilesDb() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(DB_STORE)) {
+            req.result.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+      return dbPromise;
+    }
+
+    async function storeFileBlob(id, file) {
+      sessionFiles.set(id, file);
+      const db = await openFilesDb();
+      if (!db) return;
+      await new Promise((resolve) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(file, id);
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+      });
+    }
+
+    async function getStoredFileBlob(id) {
+      if (sessionFiles.has(id)) return sessionFiles.get(id);
+      const db = await openFilesDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get(id);
+        req.onsuccess = () => {
+          if (req.result) sessionFiles.set(id, req.result);
+          resolve(req.result || null);
+        };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function deleteStoredFileBlob(id) {
+      sessionFiles.delete(id);
+      const db = await openFilesDb();
+      if (!db) return;
+      await new Promise((resolve) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+      });
+    }
 
     const getShelf = () => JSON.parse(localStorage.getItem(STORAGE_SHELF) || '[]');
     const getPostits = () => JSON.parse(localStorage.getItem(STORAGE_POSTITS) || '[]');
@@ -664,11 +723,14 @@
           saveShelfSafe(getShelf().map(x => x.id === item.id ? { ...x, ratings: [...(x.ratings || []), val] } : x));
         });
 
-        card.querySelector('.open-btn').addEventListener('click', () => {
-          const file = sessionFiles.get(item.id);
+        card.querySelector('.open-btn').addEventListener('click', async () => {
           switchTab('leitor');
-          if (file) loadFileObject(file, item.id);
-          else document.getElementById('readerStatus').textContent = `Para reabrir "${item.title}" após recarregar, selecione o arquivo novamente.`;
+          const file = await getStoredFileBlob(item.id);
+          if (file) {
+            await loadFileObject(file, item.id, item.currentPage || 1);
+          } else {
+            resetReaderState(`Arquivo de "${item.title}" não encontrado no armazenamento local. Clique em "Abrir EPUB / PDF / Arquivo" para selecioná-lo.`);
+          }
         });
 
         card.querySelector('.review-btn').addEventListener('click', () => {
@@ -676,9 +738,33 @@
           openSheet({ bookTitle: item.title, title: `Resenha — ${item.title}` });
         });
 
-        card.querySelector('.del-btn').addEventListener('click', () => saveShelfSafe(getShelf().filter(x => x.id !== item.id)));
+        card.querySelector('.del-btn').addEventListener('click', async () => {
+          await deleteStoredFileBlob(item.id);
+          saveShelfSafe(getShelf().filter(x => x.id !== item.id));
+        });
         grid.appendChild(card);
       });
+    }
+
+    function resetReaderState(msg = '') {
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = '';
+      }
+      pdfDoc = null;
+      epubChapters = [];
+      currentDocType = null;
+      currentDocId = '';
+      currentDocName = '';
+      currentPage = 1;
+      totalPages = 1;
+      document.getElementById('docNameLabel').textContent = 'Nenhum arquivo aberto';
+      document.getElementById('pageLabel').textContent = 'Pág. 1 / 1';
+      document.getElementById('pageWrapper').style.display = 'none';
+      document.getElementById('readerEmpty').style.display = 'block';
+      document.getElementById('readerStatus').textContent = msg;
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      document.getElementById('pagePostitLayer').innerHTML = '';
     }
 
     function blobToDataUrl(blob) {
@@ -733,19 +819,18 @@
 
     fileInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
-      if (!file) return;
-      const docId = `${file.name}__${file.size}`;
-      sessionFiles.set(docId, file);
-      await loadFileObject(file, docId);
       fileInput.value = '';
+      if (!file) return;
+      const docId = `${file.name}__${file.size}__${file.lastModified || 0}`;
+      await storeFileBlob(docId, file);
+      await loadFileObject(file, docId, 1);
     });
 
-    async function loadFileObject(file, docId) {
-      const statusEl = document.getElementById('readerStatus');
-      statusEl.textContent = 'Carregando arquivo...';
+    async function loadFileObject(file, docId, startPage = 1) {
+      resetReaderState('Carregando arquivo...');
       currentDocId = docId;
       currentDocName = file.name;
-      currentPage = 1;
+      currentPage = Math.max(1, startPage);
       document.getElementById('docNameLabel').textContent = file.name;
       document.getElementById('readerEmpty').style.display = 'none';
       document.getElementById('pageWrapper').style.display = 'inline-block';
@@ -756,7 +841,7 @@
       pdfCanvas.style.display = textBox.style.display = imgEl.style.display = 'none';
 
       const ext = (file.name.split('.').pop() || 'arq').toLowerCase();
-      upsertShelfItem({ id: docId, title: file.name.replace(/\.[^.]+$/, ''), format: ext, cover: '', currentPage: 1, totalPages: 1, progressPct: 0 });
+      upsertShelfItem({ id: docId, title: file.name.replace(/\.[^.]+$/, ''), format: ext, cover: '', currentPage, totalPages: 1, progressPct: 0 });
 
       try {
         if (ext === 'epub') {
@@ -764,37 +849,42 @@
           const parsed = await parseEpub(file);
           epubChapters = parsed.chapters;
           totalPages = epubChapters.length;
+          currentPage = Math.min(currentPage, totalPages);
           textBox.style.display = 'block';
-          upsertShelfItem({ id: docId, title: parsed.title, format: 'epub', cover: parsed.coverDataUrl, totalPages });
+          upsertShelfItem({ id: docId, title: parsed.title, format: 'epub', cover: parsed.coverDataUrl, currentPage, totalPages });
           await renderCurrentPage();
         } else if (ext === 'pdf') {
           currentDocType = 'pdf';
           const buf = await file.arrayBuffer();
           pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
           totalPages = pdfDoc.numPages;
+          currentPage = Math.min(currentPage, totalPages);
           pdfCanvas.style.display = 'block';
           await renderCurrentPage();
           try {
-            upsertShelfItem({ id: docId, title: file.name.replace(/\.pdf$/i, ''), format: 'pdf', cover: pdfCanvas.toDataURL('image/jpeg', 0.5), totalPages });
+            upsertShelfItem({ id: docId, title: file.name.replace(/\.pdf$/i, ''), format: 'pdf', cover: pdfCanvas.toDataURL('image/jpeg', 0.5), currentPage, totalPages });
           } catch {}
         } else if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
           currentDocType = 'image';
           totalPages = 1;
-          const url = await blobToDataUrl(file);
-          imgEl.src = url;
+          currentPage = 1;
+          currentObjectUrl = URL.createObjectURL(file);
+          imgEl.src = currentObjectUrl;
           imgEl.style.display = 'block';
-          upsertShelfItem({ id: docId, title: file.name, format: ext, cover: url, totalPages: 1 });
+          const cover = await blobToDataUrl(file);
+          upsertShelfItem({ id: docId, title: file.name, format: ext, cover, currentPage: 1, totalPages: 1 });
           imgEl.onload = () => { syncDrawSize(); renderPagePostits(); };
         } else {
           currentDocType = 'text';
           totalPages = 1;
+          currentPage = 1;
           textBox.textContent = await file.text();
           textBox.style.display = 'block';
           setTimeout(() => { syncDrawSize(); renderPagePostits(); }, 40);
         }
-        statusEl.textContent = '';
+        document.getElementById('readerStatus').textContent = '';
       } catch (err) {
-        statusEl.textContent = `Não foi possível abrir o arquivo: ${err.message || err}`;
+        document.getElementById('readerStatus').textContent = `Não foi possível abrir o arquivo: ${err.message || err}`;
       }
     }
 
@@ -888,7 +978,7 @@
       const text = prompt(`Post-it em "${currentDocName}" (Pág. ${currentPage}):`);
       if (!text || !text.trim()) return;
       const list = getPostits();
-      list.unshift({ id: 'p_' + Date.now(), text: text.trim(), docName: currentDocName, page: currentPage, x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
+      list.unshift({ id: 'p_' + Date.now(), text: text.trim(), docId: currentDocId, docName: currentDocName, page: currentPage, x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
       savePostits(list);
     });
 
@@ -942,7 +1032,7 @@
       const text = document.getElementById('postitText').value.trim();
       if (!text) return;
       const list = getPostits();
-      list.unshift({ id: 'p_' + Date.now(), text, docName: currentDocName || 'Notas Gerais', page: currentDocName ? currentPage : null, x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
+      list.unshift({ id: 'p_' + Date.now(), text, docId: currentDocId, docName: currentDocName || 'Notas Gerais', page: currentDocName ? currentPage : null, x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
       document.getElementById('postitText').value = '';
       savePostits(list);
     });
@@ -1046,69 +1136,4 @@
     document.getElementById('btnHlYellow').onclick = () => wrapSelectionWithClass('hl-amarelo');
     document.getElementById('btnHlOlive').onclick = () => wrapSelectionWithClass('hl-oliva');
     document.querySelectorAll('[data-sticker]').forEach(b => b.onclick = () => {
-      draftOverlays.push({ id: 'ov_' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'sticker', value: b.dataset.sticker, x: 58 + (draftOverlays.length * 4) % 22, y: 12 + (draftOverlays.length * 9) % 45 });
-      renderSheetOverlays();
-    });
-
-    const sheetImageInput = document.getElementById('sheetImageInput');
-    document.getElementById('btnAddSheetImage').onclick = () => sheetImageInput.click();
-    sheetImageInput.onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      draftOverlays.push({ id: 'ov_' + Date.now(), type: 'image', value: await compressImageFile(file), x: 45, y: 18 });
-      renderSheetOverlays();
-      sheetImageInput.value = '';
-    };
-
-    document.getElementById('btnSaveSheet').onclick = () => {
-      const entry = {
-        id: editingEntryId || ('j_' + Date.now()),
-        title: document.getElementById('sheetTitleInput').value.trim() || 'Página sem título',
-        bookTitle: document.getElementById('sheetBookSelect').value,
-        mood: document.getElementById('sheetMoodSelect').value,
-        html: document.getElementById('ruledEditor').innerHTML,
-        overlays: draftOverlays,
-        updatedAt: new Date().toLocaleDateString('pt-BR')
-      };
-      const list = getJournal();
-      const idx = list.findIndex(x => x.id === entry.id);
-      if (idx >= 0) list[idx] = entry; else list.unshift(entry);
-      saveJournalSafe(list);
-      closeSheet();
-    };
-
-    function renderJournal() {
-      const grid = document.getElementById('journalGrid');
-      const list = getJournal();
-      if (!list.length) {
-        grid.innerHTML = '<div class="card"><p>Nenhuma página criada ainda. Clique em <strong>+ Nova página</strong> para abrir sua folha de caderno.</p></div>';
-        return;
-      }
-      grid.innerHTML = '';
-      list.forEach(entry => {
-        const tmp = document.createElement('div');
-        tmp.innerHTML = entry.html || '';
-        const excerpt = (tmp.textContent || '').trim() || `Sem texto (${entry.overlays?.length || 0} item(ns) visual(is))`;
-        const card = document.createElement('div');
-        card.className = 'journal-card';
-        card.innerHTML = `
-          <div class="journal-meta"><span>${escapeHtml(entry.mood || 'Registro')}</span><span>${escapeHtml(entry.updatedAt || '')}</span></div>
-          <div class="journal-title">${escapeHtml(entry.title)}</div>
-          ${entry.bookTitle ? `<div style="font-size:0.78rem; color:var(--oliva); font-weight:600;">📖 ${escapeHtml(entry.bookTitle)}</div>` : ''}
-          <div class="journal-excerpt">${escapeHtml(excerpt)}</div>
-          <div class="journal-actions"><button class="action-btn edit-btn">Editar folha</button><button class="icon-btn del-btn">Excluir</button></div>
-        `;
-        card.querySelector('.edit-btn').onclick = () => openSheet(entry);
-        card.querySelector('.del-btn').onclick = () => saveJournalSafe(getJournal().filter(x => x.id !== entry.id));
-        grid.appendChild(card);
-      });
-    }
-
-    setTool('select');
-    renderShelf();
-    renderQuickPostits();
-    renderMural();
-    renderJournal();
-  </script>
-</body>
-</html>
+      draftOverlays.push({ id: 'ov_' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'sticker', value: b.dataset.sticker, x: 58 + (draftOverlays.length * 4) % 22, y: 12 + (draftOverlays.length * 9) %
