@@ -235,21 +235,26 @@
     #pagePostitLayer { position: absolute; inset: 0; pointer-events: none; }
 
     .page-note {
-      position: absolute;
-      width: 185px;
-      background: #F8E8A6;
-      border: 1px solid #DFC772;
-      border-radius: 8px;
-      padding: 10px;
-      box-shadow: 0 6px 14px rgba(58, 46, 37, 0.22);
-      font-size: 0.8rem;
-      color: #3E331F;
-      pointer-events: auto;
-      cursor: move;
-      user-select: none;
-    }
-    .page-note-header { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: #7A6332; margin-bottom: 4px; }
-    .page-note-header button { background: transparent; border: none; cursor: pointer; font-weight: 700; }
+  position: absolute;
+  width: 185px;
+  background: rgba(248, 232, 166, 0.34);
+  border: 1px solid rgba(199, 168, 72, 0.45);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 4px 12px rgba(58, 46, 37, 0.08);
+  backdrop-filter: blur(1px);
+  font-size: 0.8rem;
+  color: #3E331F;
+  pointer-events: auto;
+  cursor: move;
+  user-select: none;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.page-note:hover,
+.page-note:focus-within {
+  background: rgba(248, 232, 166, 0.92);
+  box-shadow: 0 8px 18px rgba(58, 46, 37, 0.18);
 
     .mural-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
     .mural-controls select, .mural-controls input { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--borda); background: var(--bg-cartao); color: var(--cafe); font-size: 0.86rem; }
@@ -287,8 +292,8 @@
     }
     .ruled-editor { min-height: 410px; font-family: 'Lora', serif; font-size: 1.02rem; line-height: 32px; color: var(--cafe); outline: none; position: relative; z-index: 2; }
     .ruled-editor:empty::before { content: 'Escreva sua resenha, impressão de leitura ou roteiro aqui...'; color: #9A8B7C; font-style: italic; }
-    .ruled-editor mark.hl-amarelo { background: rgba(246, 212, 92, 0.55); padding: 1px 3px; border-radius: 3px; }
-    .ruled-editor mark.hl-oliva { background: rgba(91, 107, 79, 0.28); padding: 1px 3px; border-radius: 3px; }
+    .ruled-editor mark.hl-amarelo { background: rgba(248, 232, 166, 0.34); padding: 1px 3px; border-radius: 3px; }
+    .ruled-editor mark.hl-oliva { background: rgba(248, 232, 166, 0.34); padding: 1px 3px; border-radius: 3px; }
     .sheet-overlay-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
     .sheet-item { position: absolute; pointer-events: auto; cursor: move; user-select: none; touch-action: none; }
     .sheet-sticker { font-size: 2.1rem; filter: drop-shadow(0 3px 6px rgba(58, 46, 37, 0.18)); }
