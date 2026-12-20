@@ -478,6 +478,20 @@
 
       <!-- LEITOR DE ARQUIVOS -->
       <section class="tab-panel" id="tab-leitor">
+        <div class="reader-toolbar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+  <button type="button" class="file-label" id="btnPickFile">
+    📂 Selecionar PDF ou arquivo
+  </button>
+  <input type="file" id="fileInput" accept=".pdf,.txt,.md,.html,.htm,image/*" style="display:none;" />
+  <span class="page-info" id="docNameLabel">Nenhum arquivo aberto</span>
+</div>
+
+<script>
+  // Dispara o seletor de arquivo com segurança (evita clique preso em <label>)
+  document.getElementById('btnPickFile')?.addEventListener('click', () => {
+    document.getElementById('fileInput')?.click();
+  });
+</script>
         <div class="reader-toolbar">
           <label class="file-label">
             📂 Abrir arquivo (PDF, TXT, MD, HTML, Imagem)
