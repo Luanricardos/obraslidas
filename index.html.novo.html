@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Espaço de Leitura</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    :root {
+      --bg-papel: #F6F1E7;
+      --bg-cartao: #FCF9F2;
+      --bg-sidebar: #EFE8D8;
+      --cafe: #3A2E25;
+      --cafe-suave: #6B5B4E;
+      --terracota: #A65D43;
+      --oliva: #5B6B4F;
+      --borda: #DED5C2;
+      --ouro: #C7922B;
+      --sombra: 0 4px 16px rgba(58, 46, 37, 0.06);
+      --raio: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-papel);
+      color: var(--cafe);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    h1, h2, h3, .serif { font-family: 'Lora', serif; }
+
+    .sidebar {
+      width: 252px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--borda);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 18px;
+      flex-shrink: 0;
+      transition: margin-left 0.25s ease;
+    }
+
+    .brand { padding: 0 6px 18px; border-bottom: 1px solid var(--borda); margin-bottom: 16px; }
+    .brand h1 { font-size: 1.35rem; color: var(--cafe); }
+    .brand p { font-size: 0.78rem; color: var(--cafe-suave); margin-top: 4px; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--cafe-suave);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn:hover { background: rgba(58, 46, 37, 0.06); color: var(--cafe); }
+    .nav-btn.active { background: var(--bg-cartao); color: var(--terracota); box-shadow: 0 2px 6px rgba(58, 46, 37, 0.06); font-weight: 600; }
+
+    .sidebar-footer { border-top: 1px solid var(--borda); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+    .action-btn {
+      background: var(--oliva);
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .action-btn.terracota { background: var(--terracota); }
+    .action-btn.outline { background: transparent; color: var(--cafe); border: 1px solid var(--borda); }
+    .action-btn:hover { opacity: 0.92; }
+
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+
+    .topbar {
+      height: 60px;
+      border-bottom: 1px solid var(--borda);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(246, 241, 231, 0.92);
+      flex-shrink: 0;
+    }
+    .topbar-title { font-family: 'Lora', serif; font-size: 1.15rem; }
+    .topbar-actions { display: flex; gap: 8px; }
+
+    .icon-btn {
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      color: var(--cafe);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .icon-btn.active { background: var(--terracota); color: #fff; border-color: var(--terracota); }
+
+    .content-scroll { flex: 1; overflow-y: auto; padding: 24px; }
+    .tab-panel { display: none; max-width: 1040px; margin: 0 auto; }
+    .tab-panel.active { display: block; }
+    #tab-leitor.active { max-width: 100%; }
+
+    .card {
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 20px;
+      box-shadow: var(--sombra);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.28rem; margin-bottom: 6px; }
+    .card p { color: var(--cafe-suave); line-height: 1.6; font-size: 0.92rem; }
+
+    .shelf-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .shelf-stats { font-size: 0.88rem; color: var(--cafe-suave); font-weight: 600; }
+    .shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+
+    .book-card {
+      display: flex;
+      gap: 14px;
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 14px;
+      box-shadow: var(--sombra);
+      align-items: flex-start;
+    }
+    .book-cover {
+      width: 82px;
+      height: 118px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--borda);
+      background: #E9E0CE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      font-family: 'Lora', serif;
+      font-size: 0.72rem;
+      color: var(--cafe);
+    }
+    .book-info { flex: 1; min-width: 0; }
+    .book-format {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--oliva);
+      background: rgba(91, 107, 79, 0.14);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .book-title { font-family: 'Lora', serif; font-size: 1rem; font-weight: 600; line-height: 1.25; margin-bottom: 4px; }
+    .rating-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .stars { color: var(--ouro); font-size: 0.96rem; letter-spacing: 1px; }
+    .rating-num { font-size: 0.8rem; font-weight: 700; color: var(--cafe-suave); }
+
+    .progress-wrap { margin: 6px 0 8px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--cafe-suave); font-weight: 600; margin-bottom: 3px; }
+    .progress-track { height: 6px; background: #E6DEC8; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--oliva); border-radius: 999px; transition: width 0.25s ease; }
+
+    .book-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .book-controls select { padding: 4px 6px; border-radius: 6px; border: 1px solid var(--borda); background: #FFFDF8; font-size: 0.76rem; color: var(--cafe); }
+    .book-controls button { padding: 5px 9px; border-radius: 7px; border: 1px solid var(--borda); background: var(--bg-sidebar); color: var(--cafe); font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+    .book-controls button.open-btn { background: var(--oliva); color: #fff; border-color: var(--oliva); }
+
+    .reader-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .sep { width: 1px; height: 22px; background: var(--borda); }
+    .page-info { font-size: 0.84rem; color: var(--cafe-suave); font-weight: 600; }
+    .reader-status { font-size: 0.84rem; color: var(--terracota); margin-bottom: 10px; min-height: 18px; font-weight: 600; }
+
+    .reader-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: #E7DFCE;
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 20px;
+      min-height: 480px;
+      overflow: auto;
+    }
+    .page-wrapper { position: relative; display: inline-block; background: #fff; box-shadow: 0 8px 28px rgba(58, 46, 37, 0.16); }
+    #pdfCanvas { display: block; max-width: 100%; }
+    #textContentBox {
+      display: none;
+      width: min(760px, 84vw);
+      min-height: 540px;
+      padding: 36px 40px;
+      background: #FFFDF8;
+      font-family: 'Lora', serif;
+      font-size: 1.03rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+    #imagePreview { display: none; max-width: min(820px, 86vw); height: auto; }
+
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      pointer-events: none;
+      cursor: crosshair;
+      mix-blend-mode: multiply;
+    }
+    #drawCanvas.drawing-active { pointer-events: auto; }
+    #pagePostitLayer { position: absolute; inset: 0; pointer-events: none; }
+
+    .page-note {
+      position: absolute;
+      width: 185px;
+      background: rgba(248, 232, 166, 0.34);
+      border: 1px solid rgba(199, 168, 72, 0.45);
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(58, 46, 37, 0.08);
+      backdrop-filter: blur(1px);
+      font-size: 0.8rem;
+      color: #3E331F;
+      pointer-events: auto;
+      cursor: move;
+      user-select: none;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .page-note:hover,
+    .page-note:focus-within {
+      background: rgba(248, 232, 166, 0.92);
+      box-shadow: 0 8px 18px rgba(58, 46, 37, 0.18);
+    }
+    .page-note-header { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: #7A6332; margin-bottom: 4px; }
+    .page-note-header button { background: transparent; border: none; cursor: pointer; font-weight: 700; }
+
+    .mural-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .mural-controls select, .mural-controls input { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--borda); background: var(--bg-cartao); color: var(--cafe); font-size: 0.86rem; }
+    .corkboard { background: #E8DEC9; border: 1px solid #D3C5A8; border-radius: var(--raio); padding: 20px; min-height: 360px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; align-content: start; }
+    .mural-card { background: #F6E6A9; border: 1px solid #E2CE80; border-radius: 10px; padding: 13px; color: #3E331F; display: flex; flex-direction: column; gap: 8px; }
+    .mural-meta { font-size: 0.72rem; font-weight: 700; opacity: 0.85; border-bottom: 1px solid rgba(0,0,0,0.08); padding-bottom: 5px; }
+    .mural-text { font-size: 0.87rem; line-height: 1.45; white-space: pre-wrap; }
+
+    .journal-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+    .journal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .journal-card { background: var(--bg-cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 8px; }
+    .journal-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.76rem; color: var(--cafe-suave); font-weight: 600; }
+    .journal-title { font-family: 'Lora', serif; font-size: 1.08rem; color: var(--cafe); }
+    .journal-excerpt { font-size: 0.86rem; color: var(--cafe-suave); line-height: 1.5; max-height: 76px; overflow: hidden; }
+    .journal-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(58, 46, 37, 0.45); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 999; }
+    .sheet-backdrop.open { display: flex; }
+    .notebook-sheet { width: min(860px, 96vw); max-height: 92dvh; background: #FCF9F0; border: 1px solid #D6CBB4; border-radius: 16px; box-shadow: 0 22px 60px rgba(34, 25, 18, 0.35); display: flex; flex-direction: column; overflow: hidden; }
+    .sheet-top { background: var(--bg-sidebar); border-bottom: 1px solid var(--borda); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .sheet-editor-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 18px; background: #F4EDE0; border-bottom: 1px solid var(--borda); }
+    .sheet-fields { display: grid; grid-template-columns: 1fr 190px 150px; gap: 10px; padding: 14px 24px 0; }
+    .sheet-fields input, .sheet-fields select { padding: 8px 11px; border-radius: 9px; border: 1px solid var(--borda); background: #FFFDF8; color: var(--cafe); font-family: inherit; font-size: 0.86rem; }
+    .sheet-canvas-scroll { flex: 1; overflow: auto; padding: 18px 24px 24px; }
+    .ruled-paper {
+      position: relative;
+      min-height: 460px;
+      border-radius: 10px;
+      border: 1px solid #E2D7C1;
+      padding: 24px 28px 24px 54px;
+      background-color: #FFFDF7;
+      background-image:
+        linear-gradient(90deg, transparent 42px, rgba(166, 93, 67, 0.28) 42px, rgba(166, 93, 67, 0.28) 44px, transparent 44px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(107, 91, 78, 0.16) 31px, rgba(107, 91, 78, 0.16) 32px);
+    }
+    .ruled-editor { min-height: 410px; font-family: 'Lora', serif; font-size: 1.02rem; line-height: 32px; color: var(--cafe); outline: none; position: relative; z-index: 2; }
+    .ruled-editor:empty::before { content: 'Escreva sua resenha, impressão de leitura ou roteiro aqui...'; color: #9A8B7C; font-style: italic; }
+    .ruled-editor mark.hl-amarelo { background: rgba(246, 212, 92, 0.22); padding: 1px 3px; border-radius: 3px; }
+    .ruled-editor mark.hl-oliva { background: rgba(91, 107, 79, 0.14); padding: 1px 3px; border-radius: 3px; }
+    .ruled-editor mark.hl-terracota { background: rgba(166, 93, 67, 0.14); padding: 1px 3px; border-radius: 3px; }
+    .sheet-overlay-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+    .sheet-item { position: absolute; pointer-events: auto; cursor: move; user-select: none; touch-action: none; }
+    .sheet-sticker { font-size: 2.1rem; filter: drop-shadow(0 3px 6px rgba(58, 46, 37, 0.18)); }
+    .sheet-photo { width: 170px; border-radius: 8px; border: 4px solid #fff; box-shadow: 0 6px 16px rgba(58, 46, 37, 0.22); display: block; }
+    .sheet-item .remove-item { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 999px; border: none; background: var(--terracota); color: #fff; font-size: 0.72rem; cursor: pointer; display: none; }
+    .sheet-item:hover .remove-item { display: block; }
+
+    .postit-panel { width: 276px; background: var(--bg-sidebar); border-left: 1px solid var(--borda); padding: 20px 16px; display: flex; flex-direction: column; flex-shrink: 0; transition: margin-right 0.25s ease; }
+    .postit-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--borda); background: #FFFDF6; font-family: inherit; font-size: 0.85rem; resize: none; margin-bottom: 8px; }
+    .postit-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .postit-item { background: #F6E6A9; border: 1px solid #E5D188; padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; color: #463A26; position: relative; }
+    .postit-item small { display: block; font-size: 0.68rem; font-weight: 700; opacity: 0.75; margin-bottom: 3px; }
+    .postit-item button { position: absolute; top: 6px; right: 6px; background: transparent; border: none; cursor: pointer; }
+
+    body.focus-mode .sidebar { margin-left: -252px; }
+    body.focus-mode .postit-panel, body.hide-postits .postit-panel { margin-right: -276px; }
+    @media (max-width: 900px) { .postit-panel { display: none; } .sidebar { width: 206px; } }
+    @media (max-width: 720px) { .sheet-fields { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Meu Espaço</h1>
+      <p>Caderno &amp; biblioteca pessoal</p>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-btn active" data-tab="estante">📚 Estante</button>
+      <button class="nav-btn" data-tab="leitor">📖 Leitor de Arquivos</button>
+      <button class="nav-btn" data-tab="mural">📌 Mural de Post-its</button>
+      <button class="nav-btn" data-tab="diario">✒️ Diário &amp; Resenhas</button>
+      <button class="nav-btn" data-tab="citacoes">❝ Citações</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="action-btn outline" id="btnToggleFocus">🖥️ Modo Foco</button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-title" id="topbarTitle">Estante</div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnTogglePostits">📌 Post-its</button>
+      </div>
+    </header>
+
+    <div class="content-scroll">
+      <section class="tab-panel active" id="tab-estante">
+        <div class="card shelf-header">
+          <div>
+            <h2>📚 Estante de Obras &amp; Documentos</h2>
+            <p>EPUB, PDF, TXT, MD, HTML e imagens entram aqui com capa, título ao lado, média de estrelas e progresso.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="shelf-stats" id="shelfAverageLabel">Média geral: —</span>
+            <button class="action-btn" id="btnShelfAddFile">+ Adicionar obra</button>
+          </div>
+        </div>
+        <div class="shelf-grid" id="shelfGrid"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-leitor">
+        <div class="reader-toolbar">
+          <button type="button" class="action-btn" id="btnPickFile">📂 Abrir EPUB / PDF / Arquivo</button>
+          <input type="file" id="fileInput" accept=".epub,.pdf,.txt,.md,.html,.htm,image/*" style="display:none;" />
+          <span class="page-info" id="docNameLabel">Nenhum arquivo aberto</span>
+
+          <div class="sep"></div>
+          <button class="icon-btn" id="btnPrevPage">◀</button>
+          <span class="page-info" id="pageLabel">Pág. 1 / 1</span>
+          <button class="icon-btn" id="btnNextPage">▶</button>
+
+          <div class="sep"></div>
+          <button class="icon-btn" id="toolSelect">🖱️ Selecionar</button>
+          <button class="icon-btn" id="toolPen">✏️ Caneta</button>
+          <button class="icon-btn" id="toolHighlight">🖍️ Marca-texto</button>
+          <button class="icon-btn" id="toolClearDraw">🧹 Limpar traços</button>
+
+          <div class="sep"></div>
+          <button class="action-btn terracota" id="btnAddPagePostit">+ Post-it na página</button>
+        </div>
+
+        <div class="reader-status" id="readerStatus"></div>
+
+        <div class="reader-stage">
+          <div id="readerEmpty" style="text-align:center; color:#6B5B4E; padding:60px 20px;">
+            <h3 style="color:#3A2E25; margin-bottom:8px;">Selecione um EPUB, PDF ou documento</h3>
+            <p>Os post-its colados em cada página ficam salvos nela e aparecem no Mural centralizado.</p>
+          </div>
+
+          <div class="page-wrapper" id="pageWrapper" style="display:none;">
+            <canvas id="pdfCanvas"></canvas>
+            <div id="textContentBox"></div>
+            <img id="imagePreview" alt="Capa ou imagem" />
+            <canvas id="drawCanvas"></canvas>
+            <div id="pagePostitLayer"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-mural">
+        <div class="card">
+          <h2>📌 Mural centralizado de Post-its</h2>
+          <p>Todas as notas anexadas nas páginas das obras e nos post-its rápidos ficam reunidas aqui.</p>
+        </div>
+        <div class="mural-controls">
+          <select id="muralFilterBook"><option value="all">Todas as obras</option></select>
+          <input type="text" id="muralSearch" placeholder="Buscar nas notas..." />
+        </div>
+        <div class="corkboard" id="corkboard"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-diario">
+        <div class="card journal-toolbar">
+          <div>
+            <h2>✒️ Diário &amp; Resenhas</h2>
+            <p>Abra uma folha de caderno flutuante para escrever, grifar, colar stickers e anexar imagens.</p>
+          </div>
+          <button class="action-btn terracota" id="btnOpenNewSheet">+ Nova página</button>
+        </div>
+        <div class="journal-grid" id="journalGrid"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-citacoes">
+        <div class="card"><h2>❝ Citações</h2><p>Em breve, trechos favoritos com página e obra.</p></div>
+      </section>
+    </div>
+  </main>
+
+  <aside class="postit-panel">
+    <h3>Post-its rápidos</h3>
+    <textarea class="postit-input" id="postitText" rows="3" placeholder="Anote uma ideia ou trecho..."></textarea>
+    <button class="action-btn" id="btnAddPostit">+ Colar Post-it</button>
+    <div class="postit-list" id="postitList"></div>
+  </aside>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+    <div class="notebook-sheet" role="dialog" aria-modal="true" aria-label="Folha de caderno">
+      <div class="sheet-top">
+        <strong class="serif" id="sheetModalTitle">Nova folha de caderno</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="icon-btn" id="btnCloseSheet">Fechar</button>
+          <button class="action-btn" id="btnSaveSheet">Salvar página</button>
+        </div>
+      </div>
+
+      <div class="sheet-fields">
+        <input type="text" id="sheetTitleInput" placeholder="Título da resenha ou registro..." />
+        <select id="sheetBookSelect"><option value="">Obra vinculada (opcional)</option></select>
+        <select id="sheetMoodSelect">
+          <option value="Contemplativo">🌿 Contemplativo</option>
+          <option value="Entusiasmado">✨ Entusiasmado</option>
+          <option value="Crítico">🔎 Crítico</option>
+          <option value="Comovido">🕯️ Comovido</option>
+        </select>
+      </div>
+
+      <div class="sheet-editor-tools">
+        <button type="button" class="icon-btn" data-cmd="bold"><b>N</b></button>
+        <button type="button" class="icon-btn" data-cmd="italic"><i>I</i></button>
+        <button type="button" class="icon-btn" id="btnHlYellow">🖍️ Grifar</button>
+        <button type="button" class="icon-btn" id="btnHlOlive">🍃 Marca oliva</button>
+        <span class="sep"></span>
+        <button type="button" class="icon-btn" data-sticker="🌿">🌿</button>
+        <button type="button" class="icon-btn" data-sticker="🔖">🔖</button>
+        <button type="button" class="icon-btn" data-sticker="🕯️">🕯️</button>
+        <button type="button" class="icon-btn" data-sticker="⭐">⭐</button>
+        <button type="button" class="icon-btn" data-sticker="🦆">🦆</button>
+        <button type="button" class="icon-btn" data-sticker="🐇">🐇</button>
+        <span class="sep"></span>
+        <button type="button" class="icon-btn" id="btnAddSheetImage">🖼️ Adicionar imagem</button>
+        <input type="file" id="sheetImageInput" accept="image/*" style="display:none;" />
+      </div>
+
+      <div class="sheet-canvas-scroll">
+        <div class="ruled-paper" id
