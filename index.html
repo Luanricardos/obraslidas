@@ -230,7 +230,6 @@
       white-space: pre-wrap;
     }
     #imagePreview { display: none; max-width: min(820px, 86vw); height: auto; }
-
     #drawCanvas {
       position: absolute;
       inset: 0;
@@ -247,24 +246,19 @@
     .page-note {
       position: absolute;
       width: 185px;
-      background: rgba(248, 232, 166, 0.34);
-      border: 1px solid rgba(199, 168, 72, 0.45);
+      background: rgba(248, 232, 166, 0.82);
+      border: 1px solid #DFC772;
       border-radius: 8px;
       padding: 10px;
-      box-shadow: 0 4px 12px rgba(58, 46, 37, 0.08);
-      backdrop-filter: blur(1px);
+      box-shadow: 0 6px 14px rgba(58, 46, 37, 0.18);
       font-size: 0.8rem;
       color: #3E331F;
       pointer-events: auto;
       cursor: move;
       user-select: none;
-      transition: background 0.18s ease, box-shadow 0.18s ease;
+      transition: background 0.15s ease;
     }
-    .page-note:hover,
-    .page-note:focus-within {
-      background: rgba(248, 232, 166, 0.92);
-      box-shadow: 0 8px 18px rgba(58, 46, 37, 0.18);
-    }
+    .page-note:hover, .page-note:focus-within { background: rgba(248, 232, 166, 0.98); }
     .page-note-header { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: #7A6332; margin-bottom: 4px; }
     .page-note-header button { background: transparent; border: none; cursor: pointer; font-weight: 700; }
 
@@ -304,9 +298,8 @@
     }
     .ruled-editor { min-height: 410px; font-family: 'Lora', serif; font-size: 1.02rem; line-height: 32px; color: var(--cafe); outline: none; position: relative; z-index: 2; }
     .ruled-editor:empty::before { content: 'Escreva sua resenha, impressão de leitura ou roteiro aqui...'; color: #9A8B7C; font-style: italic; }
-    .ruled-editor mark.hl-amarelo { background: rgba(246, 212, 92, 0.22); padding: 1px 3px; border-radius: 3px; }
-    .ruled-editor mark.hl-oliva { background: rgba(91, 107, 79, 0.14); padding: 1px 3px; border-radius: 3px; }
-    .ruled-editor mark.hl-terracota { background: rgba(166, 93, 67, 0.14); padding: 1px 3px; border-radius: 3px; }
+    .ruled-editor mark.hl-amarelo { background: rgba(246, 212, 92, 0.55); padding: 1px 3px; border-radius: 3px; }
+    .ruled-editor mark.hl-oliva { background: rgba(91, 107, 79, 0.28); padding: 1px 3px; border-radius: 3px; }
     .sheet-overlay-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
     .sheet-item { position: absolute; pointer-events: auto; cursor: move; user-select: none; touch-action: none; }
     .sheet-sticker { font-size: 2.1rem; filter: drop-shadow(0 3px 6px rgba(58, 46, 37, 0.18)); }
@@ -332,19 +325,22 @@
   <aside class="sidebar">
     <div class="brand">
       <h1>Meu Espaço</h1>
-      <p>Caderno &amp; biblioteca pessoal</p>
+      <p>Caderno & biblioteca pessoal</p>
     </div>
 
     <nav class="nav-list">
       <button class="nav-btn active" data-tab="estante">📚 Estante</button>
       <button class="nav-btn" data-tab="leitor">📖 Leitor de Arquivos</button>
       <button class="nav-btn" data-tab="mural">📌 Mural de Post-its</button>
-      <button class="nav-btn" data-tab="diario">✒️ Diário &amp; Resenhas</button>
+      <button class="nav-btn" data-tab="diario">✒️ Diário & Resenhas</button>
       <button class="nav-btn" data-tab="citacoes">❝ Citações</button>
     </nav>
 
     <div class="sidebar-footer">
-      <button class="action-btn outline" id="btnToggleFocus">🖥️ Modo Foco</button>
+      <button type="button" class="action-btn outline" id="btnExportJson">⬇️ Exportar JSON</button>
+      <button type="button" class="action-btn outline" id="btnImportJson">⬆️ Importar JSON</button>
+      <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+      <button type="button" class="action-btn outline" id="btnToggleFocus">🖥️ Modo Foco</button>
     </div>
   </aside>
 
@@ -360,7 +356,7 @@
       <section class="tab-panel active" id="tab-estante">
         <div class="card shelf-header">
           <div>
-            <h2>📚 Estante de Obras &amp; Documentos</h2>
+            <h2>📚 Estante de Obras & Documentos</h2>
             <p>EPUB, PDF, TXT, MD, HTML e imagens ficam salvos localmente para reabrir sem perder a obra.</p>
           </div>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -425,7 +421,7 @@
       <section class="tab-panel" id="tab-diario">
         <div class="card journal-toolbar">
           <div>
-            <h2>✒️ Diário &amp; Resenhas</h2>
+            <h2>✒️ Diário & Resenhas</h2>
             <p>Abra uma folha de caderno flutuante para escrever, grifar, colar stickers e anexar imagens.</p>
           </div>
           <button class="action-btn terracota" id="btnOpenNewSheet">+ Nova página</button>
@@ -498,16 +494,13 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_SHELF = 'obraslidas_estante_v5';
-    const STORAGE_POSTITS = 'obraslidas_postits_v5';
-    const STORAGE_DRAWINGS = 'obraslidas_drawings_v5';
-    const STORAGE_JOURNAL = 'obraslidas_diario_v5';
+    const STORAGE_SHELF = 'obraslidas_estante_v4';
+    const STORAGE_POSTITS = 'obraslidas_postits_v4';
+    const STORAGE_DRAWINGS = 'obraslidas_drawings_v4';
+    const STORAGE_JOURNAL = 'obraslidas_diario_v4';
     const DB_NAME = 'obraslidas_arquivos_db';
-    const DB_STORE = 'files';
+    const DB_STORE = 'arquivos';
 
-    const sessionFiles = new Map();
-    let dbPromise = null;
-    let currentObjectUrl = '';
     let currentDocId = '';
     let currentDocName = '';
     let currentDocType = null;
@@ -515,15 +508,15 @@
     let totalPages = 1;
     let pdfDoc = null;
     let epubChapters = [];
+    let currentObjectUrl = '';
     let activeTool = 'select';
     let isDrawing = false;
     let editingEntryId = null;
     let draftOverlays = [];
 
     function openFilesDb() {
-      if (dbPromise) return dbPromise;
-      dbPromise = new Promise((resolve) => {
-        if (!('indexedDB' in window)) return resolve(null);
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
           if (!req.result.objectStoreNames.contains(DB_STORE)) {
@@ -531,48 +524,29 @@
           }
         };
         req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
+        req.onerror = () => reject(req.error);
       });
-      return dbPromise;
     }
 
-    async function storeFileBlob(id, file) {
-      sessionFiles.set(id, file);
-      const db = await openFilesDb();
-      if (!db) return;
-      await new Promise((resolve) => {
+    async function saveFileToDb(id, file) {
+      try {
+        const db = await openFilesDb();
         const tx = db.transaction(DB_STORE, 'readwrite');
         tx.objectStore(DB_STORE).put(file, id);
-        tx.oncomplete = resolve;
-        tx.onerror = resolve;
-      });
+      } catch {}
     }
 
-    async function getStoredFileBlob(id) {
-      if (sessionFiles.has(id)) return sessionFiles.get(id);
-      const db = await openFilesDb();
-      if (!db) return null;
-      return new Promise((resolve) => {
-        const tx = db.transaction(DB_STORE, 'readonly');
-        const req = tx.objectStore(DB_STORE).get(id);
-        req.onsuccess = () => {
-          if (req.result) sessionFiles.set(id, req.result);
-          resolve(req.result || null);
-        };
-        req.onerror = () => resolve(null);
-      });
-    }
-
-    async function deleteStoredFileBlob(id) {
-      sessionFiles.delete(id);
-      const db = await openFilesDb();
-      if (!db) return;
-      await new Promise((resolve) => {
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).delete(id);
-        tx.oncomplete = resolve;
-        tx.onerror = resolve;
-      });
+    async function getFileFromDb(id) {
+      try {
+        const db = await openFilesDb();
+        return await new Promise((resolve) => {
+          const req = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
     }
 
     const getShelf = () => JSON.parse(localStorage.getItem(STORAGE_SHELF) || '[]');
@@ -580,12 +554,8 @@
     const getJournal = () => JSON.parse(localStorage.getItem(STORAGE_JOURNAL) || '[]');
 
     function saveShelfSafe(list) {
-      try {
-        localStorage.setItem(STORAGE_SHELF, JSON.stringify(list));
-      } catch {
-        const lighter = list.map((x, idx) => idx > 2 ? { ...x, cover: '' } : x);
-        localStorage.setItem(STORAGE_SHELF, JSON.stringify(lighter));
-      }
+      try { localStorage.setItem(STORAGE_SHELF, JSON.stringify(list)); }
+      catch { localStorage.setItem(STORAGE_SHELF, JSON.stringify(list.map((x, i) => i > 2 ? { ...x, cover: '' } : x))); }
       renderShelf();
     }
 
@@ -597,11 +567,8 @@
     }
 
     function saveJournalSafe(list) {
-      try {
-        localStorage.setItem(STORAGE_JOURNAL, JSON.stringify(list));
-      } catch {
-        alert('O armazenamento local atingiu o limite. Tente remover uma imagem antiga.');
-      }
+      try { localStorage.setItem(STORAGE_JOURNAL, JSON.stringify(list)); }
+      catch { alert('O armazenamento local atingiu o limite.'); }
       renderJournal();
     }
 
@@ -651,11 +618,11 @@
       saveShelfSafe(list);
     }
 
-    function updateShelfProgress(id, page, total, extra = {}) {
+    function updateShelfProgress(id, page, total) {
       const list = getShelf();
       const idx = list.findIndex(x => x.id === id);
       if (idx === -1) return;
-      list[idx] = { ...list[idx], ...extra, currentPage: page, totalPages: total, progressPct: calcProgress({ currentPage: page, totalPages: total }) };
+      list[idx] = { ...list[idx], currentPage: page, totalPages: total, progressPct: calcProgress({ currentPage: page, totalPages: total }) };
       saveShelfSafe(list);
     }
 
@@ -725,11 +692,12 @@
 
         card.querySelector('.open-btn').addEventListener('click', async () => {
           switchTab('leitor');
-          const file = await getStoredFileBlob(item.id);
+          const file = await getFileFromDb(item.id);
           if (file) {
             await loadFileObject(file, item.id, item.currentPage || 1);
           } else {
-            resetReaderState(`Arquivo de "${item.title}" não encontrado no armazenamento local. Clique em "Abrir EPUB / PDF / Arquivo" para selecioná-lo.`);
+            document.getElementById('readerStatus').textContent =
+              `Arquivo de "${item.title}" não encontrado no armazenamento local. Clique em "Abrir EPUB / PDF / Arquivo" para reenviar uma vez.`;
           }
         });
 
@@ -738,33 +706,9 @@
           openSheet({ bookTitle: item.title, title: `Resenha — ${item.title}` });
         });
 
-        card.querySelector('.del-btn').addEventListener('click', async () => {
-          await deleteStoredFileBlob(item.id);
-          saveShelfSafe(getShelf().filter(x => x.id !== item.id));
-        });
+        card.querySelector('.del-btn').addEventListener('click', () => saveShelfSafe(getShelf().filter(x => x.id !== item.id)));
         grid.appendChild(card);
       });
-    }
-
-    function resetReaderState(msg = '') {
-      if (currentObjectUrl) {
-        URL.revokeObjectURL(currentObjectUrl);
-        currentObjectUrl = '';
-      }
-      pdfDoc = null;
-      epubChapters = [];
-      currentDocType = null;
-      currentDocId = '';
-      currentDocName = '';
-      currentPage = 1;
-      totalPages = 1;
-      document.getElementById('docNameLabel').textContent = 'Nenhum arquivo aberto';
-      document.getElementById('pageLabel').textContent = 'Pág. 1 / 1';
-      document.getElementById('pageWrapper').style.display = 'none';
-      document.getElementById('readerEmpty').style.display = 'block';
-      document.getElementById('readerStatus').textContent = msg;
-      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-      document.getElementById('pagePostitLayer').innerHTML = '';
     }
 
     function blobToDataUrl(blob) {
@@ -813,21 +757,39 @@
       return { title, coverDataUrl, chapters: chapters.length ? chapters : ['Conteúdo EPUB sem texto extraível.'] };
     }
 
+    function resetReaderState() {
+      pdfDoc = null;
+      epubChapters = [];
+      currentDocType = null;
+      totalPages = 1;
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = '';
+      }
+      const pdfCanvas = document.getElementById('pdfCanvas');
+      pdfCanvas.getContext('2d').clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+      document.getElementById('textContentBox').textContent = '';
+      document.getElementById('imagePreview').removeAttribute('src');
+      document.getElementById('pagePostitLayer').innerHTML = '';
+    }
+
     const fileInput = document.getElementById('fileInput');
     document.getElementById('btnPickFile').addEventListener('click', () => fileInput.click());
     document.getElementById('btnShelfAddFile').addEventListener('click', () => { switchTab('leitor'); fileInput.click(); });
 
     fileInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
-      fileInput.value = '';
       if (!file) return;
       const docId = `${file.name}__${file.size}__${file.lastModified || 0}`;
-      await storeFileBlob(docId, file);
+      await saveFileToDb(docId, file);
       await loadFileObject(file, docId, 1);
+      fileInput.value = '';
     });
 
     async function loadFileObject(file, docId, startPage = 1) {
-      resetReaderState('Carregando arquivo...');
+      resetReaderState();
+      const statusEl = document.getElementById('readerStatus');
+      statusEl.textContent = 'Carregando arquivo...';
       currentDocId = docId;
       currentDocName = file.name;
       currentPage = Math.max(1, startPage);
@@ -851,7 +813,7 @@
           totalPages = epubChapters.length;
           currentPage = Math.min(currentPage, totalPages);
           textBox.style.display = 'block';
-          upsertShelfItem({ id: docId, title: parsed.title, format: 'epub', cover: parsed.coverDataUrl, currentPage, totalPages });
+          upsertShelfItem({ id: docId, title: parsed.title, format: 'epub', cover: parsed.coverDataUrl, totalPages });
           await renderCurrentPage();
         } else if (ext === 'pdf') {
           currentDocType = 'pdf';
@@ -862,7 +824,7 @@
           pdfCanvas.style.display = 'block';
           await renderCurrentPage();
           try {
-            upsertShelfItem({ id: docId, title: file.name.replace(/\.pdf$/i, ''), format: 'pdf', cover: pdfCanvas.toDataURL('image/jpeg', 0.5), currentPage, totalPages });
+            upsertShelfItem({ id: docId, title: file.name.replace(/\.pdf$/i, ''), format: 'pdf', cover: pdfCanvas.toDataURL('image/jpeg', 0.5), totalPages });
           } catch {}
         } else if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
           currentDocType = 'image';
@@ -871,8 +833,8 @@
           currentObjectUrl = URL.createObjectURL(file);
           imgEl.src = currentObjectUrl;
           imgEl.style.display = 'block';
-          const cover = await blobToDataUrl(file);
-          upsertShelfItem({ id: docId, title: file.name, format: ext, cover, currentPage: 1, totalPages: 1 });
+          const thumb = await blobToDataUrl(file);
+          upsertShelfItem({ id: docId, title: file.name, format: ext, cover: thumb, totalPages: 1 });
           imgEl.onload = () => { syncDrawSize(); renderPagePostits(); };
         } else {
           currentDocType = 'text';
@@ -882,9 +844,9 @@
           textBox.style.display = 'block';
           setTimeout(() => { syncDrawSize(); renderPagePostits(); }, 40);
         }
-        document.getElementById('readerStatus').textContent = '';
+        statusEl.textContent = '';
       } catch (err) {
-        document.getElementById('readerStatus').textContent = `Não foi possível abrir o arquivo: ${err.message || err}`;
+        statusEl.textContent = `Não foi possível abrir o arquivo: ${err.message || err}`;
       }
     }
 
@@ -938,7 +900,7 @@
       if (!currentDocId) return;
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
       const all = JSON.parse(localStorage.getItem(STORAGE_DRAWINGS) || '{}');
-      all[`${currentDocId}_p${currentPage}`] = drawCanvas.toDataURL();
+      delete all[`${currentDocId}_p${currentPage}`];
       localStorage.setItem(STORAGE_DRAWINGS, JSON.stringify(all));
     };
 
@@ -949,14 +911,8 @@
       drawCtx.beginPath();
       drawCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
       drawCtx.lineCap = 'round';
-      drawCtx.globalCompositeOperation = 'source-over';
-      if (activeTool === 'pen') {
-        drawCtx.strokeStyle = '#3A2E25';
-        drawCtx.lineWidth = 2.2;
-      } else {
-        drawCtx.strokeStyle = 'rgba(246, 212, 92, 0.14)';
-        drawCtx.lineWidth = 16;
-      }
+      drawCtx.strokeStyle = activeTool === 'pen' ? '#3A2E25' : 'rgba(246, 212, 92, 0.14)';
+      drawCtx.lineWidth = activeTool === 'pen' ? 2.4 : 18;
       drawCanvas.setPointerCapture(e.pointerId);
     });
     drawCanvas.addEventListener('pointermove', (e) => {
@@ -978,15 +934,15 @@
       const text = prompt(`Post-it em "${currentDocName}" (Pág. ${currentPage}):`);
       if (!text || !text.trim()) return;
       const list = getPostits();
-      list.unshift({ id: 'p_' + Date.now(), text: text.trim(), docId: currentDocId, docName: currentDocName, page: currentPage, x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
+      list.unshift({ id: 'p_' + Date.now(), docId: currentDocId, docName: currentDocName, page: currentPage, text: text.trim(), x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
       savePostits(list);
     });
 
     function renderPagePostits() {
       const layer = document.getElementById('pagePostitLayer');
       layer.innerHTML = '';
-      if (!currentDocName) return;
-      const notes = getPostits().filter(p => p.docName === currentDocName && p.page === currentPage);
+      if (!currentDocId) return;
+      const notes = getPostits().filter(p => (p.docId === currentDocId || p.docName === currentDocName) && p.page === currentPage);
       notes.forEach(note => {
         const el = document.createElement('div');
         el.className = 'page-note';
@@ -1032,7 +988,7 @@
       const text = document.getElementById('postitText').value.trim();
       if (!text) return;
       const list = getPostits();
-      list.unshift({ id: 'p_' + Date.now(), text, docId: currentDocId, docName: currentDocName || 'Notas Gerais', page: currentDocName ? currentPage : null, x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
+      list.unshift({ id: 'p_' + Date.now(), docId: currentDocId || '', text, docName: currentDocName || 'Notas Gerais', page: currentDocName ? currentPage : null, x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
       document.getElementById('postitText').value = '';
       savePostits(list);
     });
@@ -1194,8 +1150,54 @@
       });
     }
 
+    // Exportar / Importar JSON pela barra lateral
+    const exportBtn = document.getElementById('btnExportJson');
+    const importBtn = document.getElementById('btnImportJson');
+    const importInput = document.getElementById('importJsonInput');
+
+    exportBtn.addEventListener('click', () => {
+      const keys = Object.keys(localStorage).filter(k => k.includes('obraslidas'));
+      const payload = { app: 'obraslidas', exportedAt: new Date().toISOString(), localStorage: {} };
+      for (const k of keys) {
+        const raw = localStorage.getItem(k);
+        try { payload.localStorage[k] = JSON.parse(raw); } catch { payload.localStorage[k] = raw; }
+      }
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-obraslidas-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    importBtn.addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const raw = (await file.text()).replace(/^\uFEFF/, '').trim();
+        const parsed = JSON.parse(raw);
+        const map = parsed && typeof parsed.localStorage === 'object' ? parsed.localStorage : parsed;
+        let restored = 0;
+        for (const [k, v] of Object.entries(map || {})) {
+          if (!k.includes('obraslidas')) continue;
+          localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+          restored++;
+        }
+        if (!restored) return alert('Nenhuma chave do Obras Lidas foi encontrada nesse JSON.');
+        alert(`Backup restaurado (${restored} chave(s)). A página será recarregada.`);
+        location.reload();
+      } catch (err) {
+        alert('Arquivo JSON inválido: ' + (err.message || err));
+      } finally {
+        importInput.value = '';
+      }
+    });
+
     setTool('select');
-    openFilesDb();
     renderShelf();
     renderQuickPostits();
     renderMural();
