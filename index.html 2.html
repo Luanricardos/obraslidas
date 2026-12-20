@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Espaço de Leitura</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- PDF.js para renderizar arquivos PDF direto no navegador -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    :root {
+      --bg-papel: #F6F1E7;
+      --bg-cartao: #FCF9F2;
+      --bg-sidebar: #EFE8D8;
+      --cafe: #3A2E25;
+      --cafe-suave: #6B5B4E;
+      --terracota: #A65D43;
+      --oliva: #5B6B4F;
+      --borda: #DED5C2;
+      --sombra: 0 4px 16px rgba(58, 46, 37, 0.06);
+      --raio: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-papel);
+      color: var(--cafe);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    h1, h2, h3, .serif { font-family: 'Lora', serif; }
+
+    /* MENU LATERAL ESQUERDO (com folga corrigida!) */
+    .sidebar {
+      width: 248px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--borda);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 18px;
+      flex-shrink: 0;
+      transition: margin-left 0.25s ease;
+    }
+
+    .brand {
+      padding: 0 6px 18px;
+      border-bottom: 1px solid var(--borda);
+      margin-bottom: 16px;
+    }
+
+    .brand h1 { font-size: 1.35rem; color: var(--cafe); letter-spacing: -0.02em; }
+    .brand p { font-size: 0.78rem; color: var(--cafe-suave); margin-top: 4px; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--cafe-suave);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover { background: rgba(58, 46, 37, 0.06); color: var(--cafe); }
+    .nav-btn.active {
+      background: var(--bg-cartao);
+      color: var(--terracota);
+      box-shadow: 0 2px 6px rgba(58, 46, 37, 0.06);
+      font-weight: 600;
+    }
+
+    .sidebar-footer { border-top: 1px solid var(--borda); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+    .action-btn {
+      background: var(--oliva);
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .action-btn.terracota { background: var(--terracota); }
+    .action-btn.outline { background: transparent; color: var(--cafe); border: 1px solid var(--borda); }
+    .action-btn:hover { opacity: 0.9; }
+
+    /* ÁREA PRINCIPAL */
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+
+    .topbar {
+      height: 60px;
+      border-bottom: 1px solid var(--borda);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(246, 241, 231, 0.92);
+      flex-shrink: 0;
+    }
+    .topbar-title { font-family: 'Lora', serif; font-size: 1.15rem; color: var(--cafe); }
+    .topbar-actions { display: flex; gap: 8px; }
+
+    .icon-btn {
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      color: var(--cafe);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .icon-btn:hover { background: var(--bg-sidebar); }
+    .icon-btn.active { background: var(--terracota); color: #fff; border-color: var(--terracota); }
+
+    .content-scroll { flex: 1; overflow-y: auto; padding: 24px; }
+
+    .tab-panel { display: none; max-width: 980px; margin: 0 auto; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+    #tab-leitor.active { max-width: 100%; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 22px;
+      box-shadow: var(--sombra);
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.3rem; margin-bottom: 8px; color: var(--cafe); }
+    .card p { color: var(--cafe-suave); line-height: 1.6; font-size: 0.93rem; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(91, 107, 79, 0.14);
+      color: var(--oliva);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    /* LEITOR DE ARQUIVOS */
+    .reader-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--sombra);
+    }
+
+    .reader-toolbar .sep { width: 1px; height: 22px; background: var(--borda); margin: 0 4px; }
+
+    .file-label {
+      background: var(--oliva);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .file-label input { display: none; }
+
+    .page-info { font-size: 0.84rem; color: var(--cafe-suave); font-weight: 600; padding: 0 6px; }
+
+    .reader-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: #E7DFCE;
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 20px;
+      min-height: 520px;
+      overflow: auto;
+    }
+
+    .page-wrapper {
+      position: relative;
+      display: inline-block;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(58, 46, 37, 0.16);
+      border-radius: 4px;
+      min-width: 300px;
+    }
+
+    #pdfCanvas { display: block; max-width: 100%; }
+
+    #textContentBox {
+      display: none;
+      width: min(760px, 85vw);
+      min-height: 560px;
+      padding: 36px 40px;
+      background: #FFFDF8;
+      font-family: 'Lora', serif;
+      font-size: 1.02rem;
+      line-height: 1.75;
+      color: var(--cafe);
+      white-space: pre-wrap;
+    }
+
+    #imagePreview { display: none; max-width: min(820px, 88vw); height: auto; }
+
+    #drawCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      pointer-events: none;
+    }
+    #drawCanvas.drawing-active { pointer-events: auto; }
+
+    #pagePostitLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .page-note {
+      position: absolute;
+      width: 190px;
+      background: #F8E8A6;
+      border: 1px solid #DFC772;
+      border-radius: 8px;
+      padding: 10px 10px 8px;
+      box-shadow: 0 6px 14px rgba(58, 46, 37, 0.22);
+      font-size: 0.8rem;
+      color: #3E331F;
+      pointer-events: auto;
+      cursor: move;
+      user-select: none;
+    }
+    .page-note-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #7A6332;
+      margin-bottom: 4px;
+    }
+    .page-note-header button {
+      background: transparent;
+      border: none;
+      color: #7A6332;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .page-note-body { line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+
+    .reader-empty {
+      text-align: center;
+      color: var(--cafe-suave);
+      padding: 60px 24px;
+      max-width: 440px;
+    }
+    .reader-empty h3 { font-size: 1.2rem; color: var(--cafe); margin-bottom: 8px; }
+
+    /* MURAL CENTRALIZADO DE POST-ITS */
+    .mural-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .mural-controls select, .mural-controls input {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--borda);
+      background: var(--bg-cartao);
+      color: var(--cafe);
+      font-family: inherit;
+      font-size: 0.86rem;
+    }
+
+    .corkboard {
+      background: #E8DEC9;
+      background-image: radial-gradient(rgba(107, 91, 78, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 1px solid #D3C5A8;
+      border-radius: var(--raio);
+      padding: 20px;
+      min-height: 440px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      align-content: start;
+    }
+
+    .mural-card {
+      background: #F6E6A9;
+      border: 1px solid #E2CE80;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(58, 46, 37, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #3E331F;
+    }
+    .mural-card.color-verde { background: #DCE6C8; border-color: #BFCFA3; color: #2F3A22; }
+    .mural-card.color-rosa { background: #F4D8CF; border-color: #E0B8AC; color: #4A2921; }
+    .mural-card.color-azul { background: #D7E4EB; border-color: #B6CCD8; color: #223540; }
+
+    .mural-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.85;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      padding-bottom: 6px;
+    }
+    .mural-text { font-size: 0.88rem; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
+    .mural-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .mural-actions button {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    /* PAINEL LATERAL DIREITO (POST-ITS RÁPIDOS SINCRONIZADOS) */
+    .postit-panel {
+      width: 280px;
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--borda);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: margin-right 0.25s ease;
+    }
+    .postit-panel h3 { font-size: 1.05rem; margin-bottom: 10px; color: var(--cafe); }
+
+    .postit-input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--borda);
+      background: #FFFDF6;
+      font-family: inherit;
+      font-size: 0.85rem;
+      resize: none;
+      margin-bottom: 8px;
+      color: var(--cafe);
+    }
+
+    .postit-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+
+    .postit-item {
+      background: #F6E6A9;
+      border: 1px solid #E5D188;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #463A26;
+      position: relative;
+      box-shadow: 0 3px 8px rgba(58, 46, 37, 0.08);
+    }
+    .postit-item small { display: block; font-size: 0.69rem; font-weight: 700; opacity: 0.75; margin-bottom: 4px; }
+    .postit-item button {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: #7A6741;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    body.focus-mode .sidebar { margin-left: -248px; }
+    body.focus-mode .postit-panel,
+    body.hide-postits .postit-panel { margin-right: -280px; }
+
+    @media (max-width: 900px) {
+      .postit-panel { display: none; }
+      .sidebar { width: 206px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Menu Lateral Esquerdo -->
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Meu Espaço</h1>
+      <p>Caderno & biblioteca pessoal</p>
+    </div>
+
+    <nav class="nav-list">
+      <button class="nav-btn active" data-tab="inicio">🌿 Início</button>
+      <button class="nav-btn" data-tab="leitor">📖 Leitor de Arquivos</button>
+      <button class="nav-btn" data-tab="mural">📌 Mural de Post-its</button>
+      <button class="nav-btn" data-tab="estante">📚 Estante</button>
+      <button class="nav-btn" data-tab="diario">✒️ Diário & Resenhas</button>
+      <button class="nav-btn" data-tab="citacoes">❝ Citações</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="action-btn outline" id="btnToggleFocus">🖥️ Modo Foco</button>
+    </div>
+  </aside>
+
+  <!-- Área Central -->
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-title" id="topbarTitle">Início</div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnTogglePostits">📌 Post-its</button>
+      </div>
+    </header>
+
+    <div class="content-scroll">
+      <!-- INÍCIO -->
+      <section class="tab-panel active" id="tab-inicio">
+        <div class="card">
+          <span class="badge">Leitor & Mural ativos</span>
+          <h2>Bem-vinda ao seu espaço de leitura</h2>
+          <p>
+            Agora o <strong>Leitor de Arquivos</strong> abre PDF, TXT, Markdown, HTML e imagens direto no navegador,
+            e todo post-it anexado em uma página fica <strong>salvo nela e sincronizado automaticamente</strong> no
+            <strong>Mural de Post-its</strong> centralizado.
+          </p>
+        </div>
+        <div class="card">
+          <h2>Como testar agora</h2>
+          <p>
+            1. Clique em <strong>Leitor de Arquivos</strong> e escolha um PDF, TXT ou imagem.<br />
+            2. Use <strong>+ Post-it na página</strong> para colar uma nota direto sobre a leitura (arraste onde quiser).<br />
+            3. Use <strong>Caneta</strong> ou <strong>Marca-texto</strong> para riscar na página.<br />
+            4. Abra o <strong>Mural de Post-its</strong> para ver todos os registros de todas as suas obras reunidos.
+          </p>
+        </div>
+      </section>
+
+      <!-- LEITOR DE ARQUIVOS -->
+      <section class="tab-panel" id="tab-leitor">
+        <div class="reader-toolbar">
+          <label class="file-label">
+            📂 Abrir arquivo (PDF, TXT, MD, HTML, Imagem)
+            <input type="file" id="fileInput" accept=".pdf,.txt,.md,.html,.htm,image/*" />
+          </label>
+
+          <span class="page-info" id="docNameLabel">Nenhum arquivo aberto</span>
+
+          <div class="sep"></div>
+
+          <button class="icon-btn" id="btnPrevPage">◀</button>
+          <span class="page-info" id="pageLabel">Pág. 1 / 1</span>
+          <button class="icon-btn" id="btnNextPage">▶</button>
+
+          <div class="sep"></div>
+
+          <button class="icon-btn" id="toolSelect" title="Mover post-its">🖱️ Selecionar</button>
+          <button class="icon-btn" id="toolPen" title="Caneta">✏️ Caneta</button>
+          <button class="icon-btn" id="toolHighlight" title="Marca-texto">🖍️ Marca-texto</button>
+          <button class="icon-btn" id="toolClearDraw" title="Limpar riscos desta página">🧹 Limpar traços</button>
+
+          <div class="sep"></div>
+
+          <button class="action-btn terracota" id="btnAddPagePostit">+ Post-it na página</button>
+        </div>
+
+        <div class="reader-stage" id="readerStage">
+          <div class="reader-empty" id="readerEmpty">
+            <h3>Nenhum arquivo selecionado</h3>
+            <p>Clique em <strong>Abrir arquivo</strong> acima para carregar um PDF, TXT, Markdown, HTML ou imagem e começar a ler, riscar e colar post-its.</p>
+          </div>
+
+          <div class="page-wrapper" id="pageWrapper" style="display: none;">
+            <canvas id="pdfCanvas"></canvas>
+            <div id="textContentBox"></div>
+            <img id="imagePreview" alt="Visualização da obra" />
+            <canvas id="drawCanvas"></canvas>
+            <div id="pagePostitLayer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MURAL CENTRALIZADO DE POST-ITS -->
+      <section class="tab-panel" id="tab-mural">
+        <div class="card">
+          <h2>📌 Mural centralizado de Post-its</h2>
+          <p>Todos os post-its rápidos e notas anexadas nas páginas das suas obras ficam reunidos aqui, com o nome da obra e a página exata.</p>
+        </div>
+
+        <div class="mural-controls">
+          <select id="muralFilterBook">
+            <option value="all">Todas as obras</option>
+          </select>
+          <input type="text" id="muralSearch" placeholder="Buscar no texto das notas..." />
+          <button class="action-btn" id="btnNewMuralPostit">+ Nova nota no mural</button>
+        </div>
+
+        <div class="corkboard" id="corkboard"></div>
+      </section>
+
+      <!-- ABAS FUTURAS -->
+      <section class="tab-panel" id="tab-estante">
+        <div class="card">
+          <h2>📚 Estante</h2>
+          <p>Espaço reservado para os seus livros (Lendo, Lido, Quero Ler), barra de progresso e avaliação com meias estrelas.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-diario">
+        <div class="card">
+          <h2>✒️ Diário & Resenhas</h2>
+          <p>Espaço reservado para suas reflexões literárias, roteiros de vídeo e registros com tags de humor.</p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-citacoes">
+        <div class="card">
+          <h2>❝ Citações Favoritas</h2>
+          <p>Espaço reservado para guardar trechos marcantes com o nome do livro e o número da página.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Painel Lateral Direito (Sincronizado com o Mural) -->
+  <aside class="postit-panel">
+    <h3>Post-its rápidos</h3>
+    <textarea class="postit-input" id="postitText" rows="3" placeholder="Anote uma ideia ou trecho..."></textarea>
+    <button class="action-btn" id="btnAddPostit">+ Colar Post-it</button>
+    <div class="postit-list" id="postitList"></div>
+  </aside>
+
+  <script>
+    // Configura worker do PDF.js
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // ==========================================================
+    // 1. BANCO CENTRAL DE POST-ITS (sincroniza Leitor + Mural + Lateral)
+    // ==========================================================
+    const STORAGE_POSTITS = 'obraslidas_postits_central_v2';
+    const STORAGE_DRAWINGS = 'obraslidas_drawings_v2';
+
+    function getPostits() {
+      return JSON.parse(localStorage.getItem(STORAGE_POSTITS) || '[]');
+    }
+
+    function savePostits(lista) {
+      localStorage.setItem(STORAGE_POSTITS, JSON.stringify(lista));
+      renderQuickPostits();
+      renderMural();
+      renderPagePostits();
+    }
+
+    function getDrawings() {
+      return JSON.parse(localStorage.getItem(STORAGE_DRAWINGS) || '{}');
+    }
+
+    function saveDrawing(docId, pageNum, dataUrl) {
+      const all = getDrawings();
+      all[`${docId}_p${pageNum}`] = dataUrl;
+      localStorage.setItem(STORAGE_DRAWINGS, JSON.stringify(all));
+    }
+
+    // ==========================================================
+    // 2. NAVEGAÇÃO ENTRE ABAS
+    // ==========================================================
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    const topbarTitle = document.getElementById('topbarTitle');
+
+    function switchTab(target) {
+      navButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+      const activeBtn = document.querySelector(`.nav-btn[data-tab="${target}"]`);
+      if (activeBtn) topbarTitle.textContent = activeBtn.textContent.replace(/^[^\s]+\s/, '');
+      if (target === 'mural') renderMural();
+    }
+
+    navButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('btnToggleFocus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
+    document.getElementById('btnTogglePostits').addEventListener('click', () => document.body.classList.toggle('hide-postits'));
+
+    // ==========================================================
+    // 3. PAINEL RÁPIDO LATERAL
+    // ==========================================================
+    const postitText = document.getElementById('postitText');
+    const postitList = document.getElementById('postitList');
+
+    function renderQuickPostits() {
+      const lista = getPostits();
+      postitList.innerHTML = '';
+      lista.slice(0, 12).forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'postit-item';
+        const tag = p.page ? `${p.docName} · Pág. ${p.page}` : (p.docName || 'Nota rápida');
+        div.innerHTML = `<small>${escapeHtml(tag)}</small>${escapeHtml(p.text)}`;
+        const del = document.createElement('button');
+        del.textContent = '✕';
+        del.onclick = () => savePostits(getPostits().filter(item => item.id !== p.id));
+        div.appendChild(del);
+        postitList.appendChild(div);
+      });
+    }
+
+    document.getElementById('btnAddPostit').addEventListener('click', () => {
+      const text = postitText.value.trim();
+      if (!text) return;
+      const lista = getPostits();
+      lista.unshift({
+        id: 'p_' + Date.now(),
+        text,
+        docName: currentDocName || 'Notas Gerais',
+        page: currentDocName ? currentPage : null,
+        x: 12,
+        y: 12,
+        color: 'amarelo',
+        createdAt: new Date().toLocaleDateString('pt-BR')
+      });
+      postitText.value = '';
+      savePostits(lista);
+    });
+
+    // ==========================================================
+    // 4. MURAL CENTRALIZADO DE POST-ITS
+    // ==========================================================
+    const corkboard = document.getElementById('corkboard');
+    const muralFilterBook = document.getElementById('muralFilterBook');
+    const muralSearch = document.getElementById('muralSearch');
+
+    function renderMural() {
+      const lista = getPostits();
+      const books = [...new Set(lista.map(p => p.docName || 'Notas Gerais'))];
+      const selected = muralFilterBook.value;
+      muralFilterBook.innerHTML = '<option value="all">Todas as obras</option>';
+      books.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        if (b === selected) opt.selected = true;
+        muralFilterBook.appendChild(opt);
+      });
+
+      const query = muralSearch.value.trim().toLowerCase();
+      const filtered = lista.filter(p => {
+        const matchBook = muralFilterBook.value === 'all' || (p.docName || 'Notas Gerais') === muralFilterBook.value;
+        const matchText = !query || p.text.toLowerCase().includes(query) || (p.docName || '').toLowerCase().includes(query);
+        return matchBook && matchText;
+      });
+
+      corkboard.innerHTML = '';
+      if (!filtered.length) {
+        corkboard.innerHTML = '<p style="color:#6B5B4E;">Nenhum post-it encontrado. Adicione notas no painel lateral ou direto nas páginas do Leitor!</p>';
+        return;
+      }
+
+      filtered.forEach(p => {
+        const card = document.createElement('div');
+        card.className = `mural-card color-${p.color || 'amarelo'}`;
+        const where = p.page ? `${p.docName} · Pág. ${p.page}` : (p.docName || 'Notas Gerais');
+        card.innerHTML = `
+          <div class="mural-meta">
+            <span>${escapeHtml(where)}</span>
+            <span>${p.createdAt || ''}</span>
+          </div>
+          <div class="mural-text">${escapeHtml(p.text)}</div>
+          <div class="mural-actions">
+            ${p.page && p.docName === currentDocName ? `<button data-goto="${p.page}">Ir para pág. ${p.page}</button>` : ''}
+            <button data-del="${p.id}">Excluir</button>
+          </div>
+        `;
+        const gotoBtn = card.querySelector('[data-goto]');
+        if (gotoBtn) {
+          gotoBtn.onclick = () => {
+            currentPage = Number(gotoBtn.dataset.goto);
+            switchTab('leitor');
+            renderCurrentPage();
+          };
+        }
+        card.querySelector('[data-del]').onclick = () => savePostits(getPostits().filter(item => item.id !== p.id));
+        corkboard.appendChild(card);
+      });
+    }
+
+    muralFilterBook.addEventListener('change', renderMural);
+    muralSearch.addEventListener('input', renderMural);
+    document.getElementById('btnNewMuralPostit').addEventListener('click', () => {
+      const text = prompt('Escreva o texto do novo post-it:');
+      if (!text || !text.trim()) return;
+      const docName = prompt('Nome da obra (deixe em branco para Notas Gerais):', currentDocName || 'Notas Gerais') || 'Notas Gerais';
+      const lista = getPostits();
+      lista.unshift({
+        id: 'p_' + Date.now(),
+        text: text.trim(),
+        docName,
+        page: null,
+        x: 15,
+        y: 15,
+        color: ['amarelo', 'verde', 'rosa', 'azul'][lista.length % 4],
+        createdAt: new Date().toLocaleDateString('pt-BR')
+      });
+      savePostits(lista);
+    });
+
+    // ==========================================================
+    // 5. LEITOR DE ARQUIVOS (PDF, TXT, MD, HTML, IMAGEM) + CANETA + POST-ITS
+    // ==========================================================
+    const fileInput = document.getElementById('fileInput');
+    const docNameLabel = document.getElementById('docNameLabel');
+    const pageLabel = document.getElementById('pageLabel');
+    const readerEmpty = document.getElementById('readerEmpty');
+    const pageWrapper = document.getElementById('pageWrapper');
+    const pdfCanvas = document.getElementById('pdfCanvas');
+    const textContentBox = document.getElementById('textContentBox');
+    const imagePreview = document.getElementById('imagePreview');
+    const drawCanvas = document.getElementById('drawCanvas');
+    const pagePostitLayer = document.getElementById('pagePostitLayer');
+
+    let pdfDoc = null;
+    let currentDocType = null;
+    let currentDocName = '';
+    let currentPage = 1;
+    let totalPages = 1;
+    let activeTool = 'select';
+    let isDrawing = false;
+    const drawCtx = drawCanvas.getContext('2d');
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      currentDocName = file.name;
+      currentPage = 1;
+      docNameLabel.textContent = file.name;
+      readerEmpty.style.display = 'none';
+      pageWrapper.style.display = 'inline-block';
+
+      pdfCanvas.style.display = 'none';
+      textContentBox.style.display = 'none';
+      imagePreview.style.display = 'none';
+
+      const ext = file.name.split('.').pop().toLowerCase();
+
+      if (ext === 'pdf') {
+        currentDocType = 'pdf';
+        const buffer = await file.arrayBuffer();
+        pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+        totalPages = pdfDoc.numPages;
+        pdfCanvas.style.display = 'block';
+        await renderCurrentPage();
+      } else if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
+        currentDocType = 'image';
+        pdfDoc = null;
+        totalPages = 1;
+        imagePreview.src = URL.createObjectURL(file);
+        imagePreview.style.display = 'block';
+        imagePreview.onload = () => {
+          syncDrawCanvasSize();
+          renderCurrentPage();
+        };
+      } else {
+        currentDocType = 'text';
+        pdfDoc = null;
+        totalPages = 1;
+        const text = await file.text();
+        textContentBox.textContent = text;
+        textContentBox.style.display = 'block';
+        setTimeout(() => {
+          syncDrawCanvasSize();
+          renderCurrentPage();
+        }, 50);
+      }
+    });
+
+    async function renderCurrentPage() {
+      pageLabel.textContent = `Pág. ${currentPage} / ${totalPages}`;
+      if (currentDocType === 'pdf' && pdfDoc) {
+        const page = await pdfDoc.getPage(currentPage);
+        const viewport = page.getViewport({ scale: 1.35 });
+        pdfCanvas.width = viewport.width;
+        pdfCanvas.height = viewport.height;
+        await page.render({ canvasContext: pdfCanvas.getContext('2d'), viewport }).promise;
+      }
+      syncDrawCanvasSize();
+      loadPageDrawing();
+      renderPagePostits();
+    }
+
+    function syncDrawCanvasSize() {
+      const rect = pageWrapper.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        drawCanvas.width = rect.width;
+        drawCanvas.height = rect.height;
+      }
+    }
+
+    function loadPageDrawing() {
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      const saved = getDrawings()[`${currentDocName}_p${currentPage}`];
+      if (!saved) return;
+      const img = new Image();
+      img.onload = () => drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+      img.src = saved;
+    }
+
+    function renderPagePostits() {
+      pagePostitLayer.innerHTML = '';
+      if (!currentDocName) return;
+      const pageNotes = getPostits().filter(p => p.docName === currentDocName && p.page === currentPage);
+
+      pageNotes.forEach(note => {
+        const el = document.createElement('div');
+        el.className = 'page-note';
+        el.style.left = (note.x ?? 10) + '%';
+        el.style.top = (note.y ?? 10) + '%';
+        el.innerHTML = `
+          <div class="page-note-header">
+            <span>Pág. ${note.page}</span>
+            <button title="Excluir nota">✕</button>
+          </div>
+          <div class="page-note-body">${escapeHtml(note.text)}</div>
+        `;
+        el.querySelector('button').onclick = (ev) => {
+          ev.stopPropagation();
+          savePostits(getPostits().filter(item => item.id !== note.id));
+        };
+
+        // Arrastar post-it na página (salva posição em % para funcionar no notebook e tablet)
+        el.addEventListener('pointerdown', (ev) => {
+          if (ev.target.tagName === 'BUTTON' || activeTool !== 'select') return;
+          const wrapRect = pageWrapper.getBoundingClientRect();
+          const noteRect = el.getBoundingClientRect();
+          const offsetX = ev.clientX - noteRect.left;
+          const offsetY = ev.clientY - noteRect.top;
+          el.setPointerCapture(ev.pointerId);
+
+          const onMove = (m) => {
+            const leftPct = Math.max(0, Math.min(82, ((m.clientX - wrapRect.left - offsetX) / wrapRect.width) * 100));
+            const topPct = Math.max(0, Math.min(88, ((m.clientY - wrapRect.top - offsetY) / wrapRect.height) * 100));
+            el.style.left = leftPct + '%';
+            el.style.top = topPct + '%';
+          };
+
+          const onUp = () => {
+            el.removeEventListener('pointermove', onMove);
+            el.removeEventListener('pointerup', onUp);
+            const lista = getPostits().map(item =>
+              item.id === note.id
+                ? { ...item, x: parseFloat(el.style.left), y: parseFloat(el.style.top) }
+                : item
+            );
+            localStorage.setItem(STORAGE_POSTITS, JSON.stringify(lista));
+          };
+          el.addEventListener('pointermove', onMove);
+          el.addEventListener('pointerup', onUp);
+        });
+
+        pagePostitLayer.appendChild(el);
+      });
+    }
+
+    document.getElementById('btnPrevPage').addEventListener('click', () => {
+      if (currentPage > 1) { currentPage--; renderCurrentPage(); }
+    });
+    document.getElementById('btnNextPage').addEventListener('click', () => {
+      if (currentPage < totalPages) { currentPage++; renderCurrentPage(); }
+    });
+
+    function setTool(tool) {
+      activeTool = tool;
+      ['toolSelect', 'toolPen', 'toolHighlight'].forEach(id => document.getElementById(id).classList.remove('active'));
+      if (tool === 'select') document.getElementById('toolSelect').classList.add('active');
+      if (tool === 'pen') document.getElementById('toolPen').classList.add('active');
+      if (tool === 'highlight') document.getElementById('toolHighlight').classList.add('active');
+      drawCanvas.classList.toggle('drawing-active', tool !== 'select');
+    }
+
+    document.getElementById('toolSelect').addEventListener('click', () => setTool('select'));
+    document.getElementById('toolPen').addEventListener('click', () => setTool('pen'));
+    document.getElementById('toolHighlight').addEventListener('click', () => setTool('highlight'));
+    document.getElementById('toolClearDraw').addEventListener('click', () => {
+      if (!currentDocName) return;
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      saveDrawing(currentDocName, currentPage, drawCanvas.toDataURL());
+    });
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (activeTool === 'select' || !currentDocName) return;
+      isDrawing = true;
+      const r = drawCanvas.getBoundingClientRect();
+      drawCtx.beginPath();
+      drawCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+      if (activeTool === 'pen') {
+        drawCtx.strokeStyle = '#3A2E25';
+        drawCtx.lineWidth = 2.4;
+      } else {
+        drawCtx.strokeStyle = 'rgba(246, 212, 92, 0.38)';
+        drawCtx.lineWidth = 18;
+      }
+      drawCanvas.setPointerCapture(e.pointerId);
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      const r = drawCanvas.getBoundingClientRect();
+      drawCtx.lineTo(e.clientX - r.left, e.clientY - r.top);
+      drawCtx.stroke();
+    });
+
+    drawCanvas.addEventListener('pointerup', () => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      saveDrawing(currentDocName, currentPage, drawCanvas.toDataURL());
+    });
+
+    document.getElementById('btnAddPagePostit').addEventListener('click', () => {
+      if (!currentDocName) {
+        alert('Abra um arquivo primeiro para anexar um post-it na página.');
+        return;
+      }
+      const text = prompt(`Novo post-it para "${currentDocName}" (Pág. ${currentPage}):`);
+      if (!text || !text.trim()) return;
+      const lista = getPostits();
+      lista.unshift({
+        id: 'p_' + Date.now(),
+        text: text.trim(),
+        docName: currentDocName,
+        page: currentPage,
+        x: 10 + (Math.random() * 25),
+        y: 10 + (Math.random() * 25),
+        color: 'amarelo',
+        createdAt: new Date().toLocaleDateString('pt-BR')
+      });
+      savePostits(lista);
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    setTool('select');
+    renderQuickPostits();
+    renderMural();
+  </script>
+</body>
+</html>
