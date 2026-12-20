@@ -230,7 +230,14 @@
       white-space: pre-wrap;
     }
     #imagePreview { display: none; max-width: min(820px, 86vw); height: auto; }
-    #drawCanvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; pointer-events: none; cursor: crosshair; }
+    #drawCanvas { position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  pointer-events: none;
+  cursor: crosshair;
+  mix-blend-mode: multiply; }
     #drawCanvas.drawing-active { pointer-events: auto; }
     #pagePostitLayer { position: absolute; inset: 0; pointer-events: none; }
 
@@ -840,15 +847,14 @@
     };
 
     drawCanvas.addEventListener('pointerdown', (e) => {
-      if (activeTool === 'select' || !currentDocId) return;
-      isDrawing = true;
-      const r = drawCanvas.getBoundingClientRect();
-      drawCtx.beginPath();
-      drawCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
-      drawCtx.lineCap = 'round';
-      drawCtx.strokeStyle = activeTool === 'pen' ? '#3A2E25' : 'rgba(246, 212, 92, 0.38)';
-      drawCtx.lineWidth = activeTool === 'pen' ? 2.4 : 18;
-      drawCanvas.setPointerCapture(e.pointerId);
+      if (activeTool === 'pen') {
+  drawCtx.globalCompositeOperation = 'source-over';
+  drawCtx.strokeStyle = '#3A2E25';
+  drawCtx.lineWidth = 2.2;
+} else {
+  drawCtx.globalCompositeOperation = 'source-over';
+  drawCtx.strokeStyle = 'rgba(246, 212, 92, 0.14)'; // bem transparente, mantendo o tom amarelo
+  drawCtx.lineWidth = 16;
     });
     drawCanvas.addEventListener('pointermove', (e) => {
       if (!isDrawing) return;
