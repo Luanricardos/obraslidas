@@ -1136,4 +1136,70 @@
     document.getElementById('btnHlYellow').onclick = () => wrapSelectionWithClass('hl-amarelo');
     document.getElementById('btnHlOlive').onclick = () => wrapSelectionWithClass('hl-oliva');
     document.querySelectorAll('[data-sticker]').forEach(b => b.onclick = () => {
-      draftOverlays.push({ id: 'ov_' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'sticker', value: b.dataset.sticker, x: 58 + (draftOverlays.length * 4) % 22, y: 12 + (draftOverlays.length * 9) %
+      draftOverlays.push({ id: 'ov_' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'sticker', value: b.dataset.sticker, x: 58 + (draftOverlays.length * 4) % 22, y: 12 + (draftOverlays.length * 9) % 45 });
+      renderSheetOverlays();
+    });
+
+    const sheetImageInput = document.getElementById('sheetImageInput');
+    document.getElementById('btnAddSheetImage').onclick = () => sheetImageInput.click();
+    sheetImageInput.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      draftOverlays.push({ id: 'ov_' + Date.now(), type: 'image', value: await compressImageFile(file), x: 45, y: 18 });
+      renderSheetOverlays();
+      sheetImageInput.value = '';
+    };
+
+    document.getElementById('btnSaveSheet').onclick = () => {
+      const entry = {
+        id: editingEntryId || ('j_' + Date.now()),
+        title: document.getElementById('sheetTitleInput').value.trim() || 'Página sem título',
+        bookTitle: document.getElementById('sheetBookSelect').value,
+        mood: document.getElementById('sheetMoodSelect').value,
+        html: document.getElementById('ruledEditor').innerHTML,
+        overlays: draftOverlays,
+        updatedAt: new Date().toLocaleDateString('pt-BR')
+      };
+      const list = getJournal();
+      const idx = list.findIndex(x => x.id === entry.id);
+      if (idx >= 0) list[idx] = entry; else list.unshift(entry);
+      saveJournalSafe(list);
+      closeSheet();
+    };
+
+    function renderJournal() {
+      const grid = document.getElementById('journalGrid');
+      const list = getJournal();
+      if (!list.length) {
+        grid.innerHTML = '<div class="card"><p>Nenhuma página criada ainda. Clique em <strong>+ Nova página</strong> para abrir sua folha de caderno.</p></div>';
+        return;
+      }
+      grid.innerHTML = '';
+      list.forEach(entry => {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = entry.html || '';
+        const excerpt = (tmp.textContent || '').trim() || `Sem texto (${entry.overlays?.length || 0} item(ns) visual(is))`;
+        const card = document.createElement('div');
+        card.className = 'journal-card';
+        card.innerHTML = `
+          <div class="journal-meta"><span>${escapeHtml(entry.mood || 'Registro')}</span><span>${escapeHtml(entry.updatedAt || '')}</span></div>
+          <div class="journal-title">${escapeHtml(entry.title)}</div>
+          ${entry.bookTitle ? `<div style="font-size:0.78rem; color:var(--oliva); font-weight:600;">📖 ${escapeHtml(entry.bookTitle)}</div>` : ''}
+          <div class="journal-excerpt">${escapeHtml(excerpt)}</div>
+          <div class="journal-actions"><button class="action-btn edit-btn">Editar folha</button><button class="icon-btn del-btn">Excluir</button></div>
+        `;
+        card.querySelector('.edit-btn').onclick = () => openSheet(entry);
+        card.querySelector('.del-btn').onclick = () => saveJournalSafe(getJournal().filter(x => x.id !== entry.id));
+        grid.appendChild(card);
+      });
+    }
+
+    setTool('select');
+    openFilesDb();
+    renderShelf();
+    renderQuickPostits();
+    renderMural();
+    renderJournal();
+  </script>
+</body>
+</html>
