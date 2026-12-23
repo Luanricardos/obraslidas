@@ -22,7 +22,6 @@
       --terracota: #A65D43;
       --oliva: #5B6B4F;
       --borda: #DED5C2;
-      --ouro: #C7922B;
       --sombra: 0 4px 16px rgba(58, 46, 37, 0.06);
       --raio: 14px;
     }
@@ -201,6 +200,7 @@
       padding: 18px;
       min-height: 520px;
       overflow: auto;
+      touch-action: pan-y;
     }
     .page-wrapper {
       position: relative;
@@ -224,7 +224,6 @@
       overflow-wrap: anywhere;
     }
     #textContentBox p { margin-bottom: 1.05em; text-align: justify; }
-    #textContentBox h2, #textContentBox h3 { margin: 1.2em 0 0.5em; text-align: left; }
 
     #imagePreview { display: none; max-width: min(840px, 88vw); height: auto; }
 
@@ -241,7 +240,6 @@
     }
     #drawCanvas.drawing-active { pointer-events: auto; z-index: 4; }
 
-    /* Camada para escrever diretamente na página */
     #pageWriteLayer {
       position: absolute;
       inset: 0;
@@ -253,7 +251,7 @@
     .page-writer {
       width: 100%;
       min-height: 180px;
-      background: rgba(252, 249, 242, 0.92);
+      background: rgba(252, 249, 242, 0.94);
       border: 1.5px dashed var(--terracota);
       border-radius: 10px;
       padding: 14px 16px;
@@ -269,7 +267,7 @@
     .page-note {
       position: absolute;
       width: 185px;
-      background: rgba(248, 232, 166, 0.88);
+      background: rgba(248, 232, 166, 0.9);
       border: 1px solid #DFC772;
       border-radius: 8px;
       padding: 10px;
@@ -413,10 +411,10 @@
 
         <div class="reader-status" id="readerStatus"></div>
 
-        <div class="reader-stage">
+        <div class="reader-stage" id="readerStage">
           <div id="readerEmpty" style="text-align:center; color:#6B5B4E; padding:60px 20px;">
             <h3 style="color:#3A2E25; margin-bottom:8px;">Abra um EPUB, PDF ou documento</h3>
-            <p>Selecione trechos para guardar em <strong>Citações</strong>, use <strong>Escrever na página</strong> ou cole <strong>Post-its</strong>.</p>
+            <p>Deslize para os lados ou use as setas para virar páginas. Selecione trechos para salvar em <strong>Citações</strong>, escreva na página ou cole <strong>Post-its</strong>.</p>
           </div>
 
           <div class="page-wrapper" id="pageWrapper" style="display:none;">
@@ -494,6 +492,7 @@
     let currentPage = 1;
     let totalPages = 1;
     let pdfDoc = null;
+    let pdfRenderTask = null;
     let epubPages = [];
     let fontSizeRem = 1.05;
     let currentObjectUrl = '';
@@ -606,6 +605,10 @@
     }
 
     function resetReaderState() {
+      if (pdfRenderTask && typeof pdfRenderTask.cancel === 'function') {
+        try { pdfRenderTask.cancel(); } catch {}
+      }
+      pdfRenderTask = null;
       pdfDoc = null; epubPages = []; currentDocType = null; totalPages = 1;
       if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = ''; }
       const c = document.getElementById('pdfCanvas');
@@ -616,7 +619,7 @@
       document.getElementById('pageWriter').innerHTML = '';
     }
 
-    function splitTextIntoPages(paragraphs, wordsPerPage = 320) {
+    function splitTextIntoPages(paragraphs, wordsPerPage = 360) {
       const pages = [];
       let cur = [], count = 0;
       for (const p of paragraphs) {
@@ -634,7 +637,7 @@
       return pages.length ? pages : ['<p>Documento sem texto extraível.</p>'];
     }
 
-    async function parseEpubContinuous(file) {
+    async function parseEpubFull(file) {
       const zip = await JSZip.loadAsync(await file.arrayBuffer());
       const containerXml = await zip.file('META-INF/container.xml')?.async('string');
       const opfPath = containerXml?.match(/full-path="([^"]+)"/)?.[1] || 'content.opf';
@@ -649,18 +652,43 @@
         if (id && href) manifest.set(id, href);
       });
       const spineIds = [...opfXml.matchAll(/<itemref\b[^>]*idref="([^"]+)"/gi)].map(m => m[1]);
-      const paragraphs = [];
+      const orderedEntries = [];
+      const seen = new Set();
+
       for (const id of spineIds) {
         const href = manifest.get(id)?.split('#')[0];
-        const entry = href ? (zip.file((opfDir + href).replace(/\/\.\//g, '/')) || zip.file(href)) : null;
-        if (!entry) continue;
-        const doc = new DOMParser().parseFromString(await entry.async('string'), 'text/html');
-        doc.querySelectorAll('p, h1, h2, h3, blockquote').forEach(el => {
-          const t = (el.textContent || '').trim();
-          if (t) paragraphs.push(t);
-        });
+        if (!href) continue;
+        const entry = zip.file((opfDir + href).replace(/\/\.\//g, '/')) || zip.file(href);
+        if (entry && !seen.has(entry.name)) {
+          seen.add(entry.name);
+          orderedEntries.push(entry);
+        }
       }
-      return { title, pages: splitTextIntoPages(paragraphs) };
+
+      if (!orderedEntries.length) {
+        zip.forEach((relPath, entry) => {
+          if (!entry.dir && /\.(xhtml|html|htm)$/i.test(relPath) && !/toc|nav/i.test(relPath)) {
+            orderedEntries.push(entry);
+          }
+        });
+        orderedEntries.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      const paragraphs = [];
+      for (const entry of orderedEntries) {
+        const doc = new DOMParser().parseFromString(await entry.async('string'), 'text/html');
+        const blocks = doc.querySelectorAll('p, h1, h2, h3, h4, blockquote, li');
+        if (blocks.length) {
+          blocks.forEach(el => {
+            const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+            if (t) paragraphs.push(t);
+          });
+        } else {
+          const t = (doc.body?.textContent || '').replace(/\s+/g, ' ').trim();
+          if (t) paragraphs.push(t);
+        }
+      }
+      return { title, pages: splitTextIntoPages(paragraphs, 360) };
     }
 
     const fileInput = document.getElementById('fileInput');
@@ -693,7 +721,7 @@
       try {
         if (ext === 'epub') {
           currentDocType = 'flow';
-          const parsed = await parseEpubContinuous(file);
+          const parsed = await parseEpubFull(file);
           epubPages = parsed.pages;
           totalPages = epubPages.length;
           currentPage = Math.min(currentPage, totalPages);
@@ -719,7 +747,7 @@
           const paragraphs = ext.startsWith('htm')
             ? [...new DOMParser().parseFromString(raw, 'text/html').body.querySelectorAll('p,h1,h2,h3,div')].map(n => n.textContent || '')
             : raw.split(/\n\s*\n/);
-          epubPages = splitTextIntoPages(paragraphs);
+          epubPages = splitTextIntoPages(paragraphs, 360);
           totalPages = epubPages.length;
           currentPage = Math.min(currentPage, totalPages);
           textBox.style.display = 'block';
@@ -738,6 +766,9 @@
       textBox.style.fontSize = fontSizeRem + 'rem';
 
       if (currentDocType === 'pdf' && pdfDoc) {
+        if (pdfRenderTask && typeof pdfRenderTask.cancel === 'function') {
+          try { pdfRenderTask.cancel(); } catch {}
+        }
         const page = await pdfDoc.getPage(currentPage);
         const baseVp = page.getViewport({ scale: 1.25 });
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -748,7 +779,10 @@
         canvas.style.height = Math.round(baseVp.height) + 'px';
         const ctx = canvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        await page.render({ canvasContext: ctx, viewport: baseVp }).promise;
+        pdfRenderTask = page.render({ canvasContext: ctx, viewport: baseVp });
+        try { await pdfRenderTask.promise; } catch (err) {
+          if (err?.name !== 'RenderingCancelledException') throw err;
+        }
       } else if (currentDocType === 'flow') {
         textBox.innerHTML = epubPages[currentPage - 1] || '';
       }
@@ -765,12 +799,37 @@
     document.getElementById('btnFontMinus').onclick = () => { fontSizeRem = Math.max(0.85, +(fontSizeRem - 0.1).toFixed(2)); renderCurrentPage(); };
     document.getElementById('btnFontPlus').onclick = () => { fontSizeRem = Math.min(1.55, +(fontSizeRem + 0.1).toFixed(2)); renderCurrentPage(); };
 
-    // Escrever diretamente na página
+    // Deslize (tablet) e setas do teclado
+    const readerStage = document.getElementById('readerStage');
+    let touchStartX = 0, touchStartY = 0;
+    readerStage.addEventListener('touchstart', (e) => {
+      if (activeTool !== 'select' || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    readerStage.addEventListener('touchend', (e) => {
+      if (activeTool !== 'select' || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0 && currentPage < totalPages) { currentPage++; renderCurrentPage(); }
+        if (dx > 0 && currentPage > 1) { currentPage--; renderCurrentPage(); }
+      }
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      const active = document.getElementById('tab-leitor')?.classList.contains('active');
+      const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+      if (!active || typing) return;
+      if (e.key === 'ArrowRight' && currentPage < totalPages) { currentPage++; renderCurrentPage(); }
+      if (e.key === 'ArrowLeft' && currentPage > 1) { currentPage--; renderCurrentPage(); }
+    });
+
+    // Escrever na página
     const writeLayer = document.getElementById('pageWriteLayer');
     const pageWriter = document.getElementById('pageWriter');
     function loadPageWrite() {
-      const key = `${currentDocId}_p${currentPage}`;
-      pageWriter.innerHTML = getPageWrites()[key] || '';
+      pageWriter.innerHTML = getPageWrites()[`${currentDocId}_p${currentPage}`] || '';
     }
     pageWriter.addEventListener('input', () => {
       if (!currentDocId) return;
@@ -781,7 +840,7 @@
       localStorage.setItem(STORAGE_PAGE_WRITES, JSON.stringify(all));
     });
 
-    // Ferramentas de leitura
+    // Desenho e marca-texto
     const drawCanvas = document.getElementById('drawCanvas');
     const drawCtx = drawCanvas.getContext('2d');
     function syncDrawSize() {
@@ -834,7 +893,7 @@
       localStorage.setItem(STORAGE_DRAWINGS, JSON.stringify(all));
     });
 
-    // Citações ao marcar trecho
+    // Citações
     function saveSelectedQuote() {
       const selText = (window.getSelection()?.toString() || '').trim();
       const text = selText || prompt('Cole ou digite a citação:')?.trim();
