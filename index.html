@@ -132,7 +132,6 @@
     .card h2 { font-size: 1.28rem; margin-bottom: 6px; }
     .card p { color: var(--cafe-suave); line-height: 1.6; font-size: 0.92rem; }
 
-    /* Hub inicial de 4 janelas */
     .hub-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(260px, 1fr));
@@ -154,10 +153,10 @@
       color: var(--cafe);
     }
     .hub-window:hover { transform: translateY(-2px); border-color: var(--terracota); }
-    .hub-window .hub-icon { font-size: 1.5rem; }
-    .hub-window .hub-title { font-family: 'Lora', serif; font-size: 1.22rem; font-weight: 600; }
-    .hub-window .hub-desc { font-size: 0.88rem; color: var(--cafe-suave); line-height: 1.5; }
-    .hub-window .hub-meta { margin-top: auto; padding-top: 8px; font-size: 0.78rem; font-weight: 700; color: var(--oliva); }
+    .hub-icon { font-size: 1.5rem; }
+    .hub-title { font-family: 'Lora', serif; font-size: 1.22rem; font-weight: 600; }
+    .hub-desc { font-size: 0.88rem; color: var(--cafe-suave); line-height: 1.5; }
+    .hub-meta { margin-top: auto; padding-top: 8px; font-size: 0.78rem; font-weight: 700; color: var(--oliva); }
 
     .assistant-banner {
       display: flex;
@@ -172,6 +171,7 @@
     }
     .assistant-banner strong { font-family: 'Lora', serif; font-size: 1.02rem; display: block; margin-bottom: 3px; }
     .assistant-banner p { font-size: 0.86rem; color: var(--cafe-suave); }
+    .assistant-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .shelf-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .shelf-stats { font-size: 0.88rem; color: var(--cafe-suave); font-weight: 600; }
@@ -287,18 +287,22 @@
     .page-note {
       position: absolute;
       width: 185px;
-      background: rgba(248, 232, 166, 0.45);
-      border: 1px solid rgba(199, 168, 72, 0.55);
+      background: rgba(248, 232, 166, 0.36);
+      border: 1px solid rgba(199, 168, 72, 0.48);
       border-radius: 8px;
       padding: 10px;
-      box-shadow: 0 6px 14px rgba(58, 46, 37, 0.14);
+      box-shadow: 0 4px 12px rgba(58, 46, 37, 0.1);
       font-size: 0.8rem;
       color: #3E331F;
       pointer-events: auto;
       cursor: move;
       user-select: none;
+      transition: background 0.16s ease, box-shadow 0.16s ease;
     }
-    .page-note:hover, .page-note:focus-within { background: rgba(248, 232, 166, 0.96); }
+    .page-note:hover, .page-note:focus-within {
+      background: rgba(248, 232, 166, 0.95);
+      box-shadow: 0 8px 18px rgba(58, 46, 37, 0.18);
+    }
     .page-note-header { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: #7A6332; margin-bottom: 4px; }
     .page-note-header button { background: transparent; border: none; cursor: pointer; font-weight: 700; }
 
@@ -321,12 +325,13 @@
     .sheet-backdrop.open { display: flex; }
     .notebook-sheet { width: min(860px, 96vw); max-height: 92dvh; background: #FCF9F0; border: 1px solid #D6CBB4; border-radius: 16px; box-shadow: 0 22px 60px rgba(34, 25, 18, 0.35); display: flex; flex-direction: column; overflow: hidden; }
     .sheet-top { background: var(--bg-sidebar); border-bottom: 1px solid var(--borda); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .sheet-editor-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 18px; background: #F4EDE0; border-bottom: 1px solid var(--borda); }
     .sheet-fields { display: grid; grid-template-columns: 1fr 190px 150px; gap: 10px; padding: 14px 24px 0; }
     .sheet-fields input, .sheet-fields select { padding: 8px 11px; border-radius: 9px; border: 1px solid var(--borda); background: #FFFDF8; color: var(--cafe); font-family: inherit; font-size: 0.86rem; }
     .sheet-canvas-scroll { flex: 1; overflow: auto; padding: 18px 24px 24px; }
     .ruled-paper {
       position: relative;
-      min-height: 420px;
+      min-height: 460px;
       border-radius: 10px;
       border: 1px solid #E2D7C1;
       padding: 24px 28px 24px 54px;
@@ -335,7 +340,16 @@
         linear-gradient(90deg, transparent 42px, rgba(166, 93, 67, 0.28) 42px, rgba(166, 93, 67, 0.28) 44px, transparent 44px),
         repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(107, 91, 78, 0.16) 31px, rgba(107, 91, 78, 0.16) 32px);
     }
-    .ruled-editor { min-height: 370px; font-family: 'Lora', serif; font-size: 1.02rem; line-height: 32px; color: var(--cafe); outline: none; }
+    .ruled-editor { min-height: 410px; font-family: 'Lora', serif; font-size: 1.02rem; line-height: 32px; color: var(--cafe); outline: none; position: relative; z-index: 2; }
+    .ruled-editor:empty::before { content: 'Escreva sua resenha, impressão de leitura ou roteiro aqui...'; color: #9A8B7C; font-style: italic; }
+    .ruled-editor mark.hl-amarelo { background: rgba(246, 212, 92, 0.28); padding: 1px 3px; border-radius: 3px; }
+    .ruled-editor mark.hl-oliva { background: rgba(91, 107, 79, 0.18); padding: 1px 3px; border-radius: 3px; }
+    .sheet-overlay-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+    .sheet-item { position: absolute; pointer-events: auto; cursor: move; user-select: none; touch-action: none; }
+    .sheet-sticker { font-size: 2.1rem; filter: drop-shadow(0 3px 6px rgba(58, 46, 37, 0.18)); }
+    .sheet-photo { width: 170px; border-radius: 8px; border: 4px solid #fff; box-shadow: 0 6px 16px rgba(58, 46, 37, 0.22); display: block; }
+    .sheet-item .remove-item { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 999px; border: none; background: var(--terracota); color: #fff; font-size: 0.72rem; cursor: pointer; display: none; }
+    .sheet-item:hover .remove-item { display: block; }
 
     .postit-panel { width: 276px; background: var(--bg-sidebar); border-left: 1px solid var(--borda); padding: 20px 16px; display: flex; flex-direction: column; flex-shrink: 0; transition: margin-right 0.25s ease; }
     .postit-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--borda); background: #FFFDF6; font-family: inherit; font-size: 0.85rem; resize: none; margin-bottom: 8px; }
@@ -344,7 +358,6 @@
     .postit-item small { display: block; font-size: 0.68rem; font-weight: 700; opacity: 0.75; margin-bottom: 3px; }
     .postit-item button { position: absolute; top: 6px; right: 6px; background: transparent; border: none; cursor: pointer; }
 
-    /* Botão flutuante de post-its no modo leitura em tela cheia */
     .fab-postit {
       position: fixed;
       right: 22px;
@@ -364,7 +377,6 @@
       cursor: pointer;
     }
 
-    /* Gaveta do assistente virtual (você) */
     .assistant-fab {
       position: fixed;
       left: 22px;
@@ -397,7 +409,6 @@
     }
     .assistant-drawer.open { display: flex; }
     .assistant-drawer p { font-size: 0.85rem; color: var(--cafe-suave); line-height: 1.5; }
-    .assistant-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
     body.reader-fullscreen .sidebar,
     body.reader-fullscreen .topbar,
@@ -445,7 +456,6 @@
     </header>
 
     <div class="content-scroll">
-      <!-- Hub inicial com 4 janelas selecionáveis -->
       <section class="tab-panel active" id="tab-inicio">
         <div class="hub-grid">
           <button type="button" class="hub-window" data-jump="diario">
@@ -489,7 +499,6 @@
         </div>
       </section>
 
-      <!-- Leituras / Estante -->
       <section class="tab-panel" id="tab-estante">
         <div class="card shelf-header">
           <div>
@@ -504,7 +513,6 @@
         <div class="shelf-grid" id="shelfGrid"></div>
       </section>
 
-      <!-- Leitor em Tela Cheia -->
       <section class="tab-panel" id="tab-leitor">
         <div class="reader-toolbar">
           <button type="button" class="icon-btn" id="btnExitFullscreen">← Sair da tela cheia</button>
@@ -542,7 +550,6 @@
         </div>
       </section>
 
-      <!-- Anotações / Diário & Resenhas -->
       <section class="tab-panel" id="tab-diario">
         <div class="card journal-toolbar">
           <div>
@@ -554,7 +561,6 @@
         <div class="journal-grid" id="journalGrid"></div>
       </section>
 
-      <!-- Post-its -->
       <section class="tab-panel" id="tab-mural">
         <div class="card">
           <h2>📌 Mural de Post-its</h2>
@@ -567,7 +573,6 @@
         <div class="corkboard" id="corkboard"></div>
       </section>
 
-      <!-- Citações -->
       <section class="tab-panel" id="tab-citacoes">
         <div class="card">
           <h2>❝ Citações</h2>
@@ -584,17 +589,15 @@
     <div class="postit-list" id="postitList"></div>
   </aside>
 
-  <!-- Botão flutuante de Post-its na leitura em tela cheia -->
   <button type="button" class="fab-postit" id="fabPostit">+ Post-it na página</button>
 
-  <!-- Assistente virtual (você) -->
   <button type="button" class="assistant-fab" id="btnAssistantToggle">💬 Assistente</button>
   <div class="assistant-drawer" id="assistantDrawer" role="dialog" aria-label="Assistente virtual">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <strong class="serif">Assistente Virtual</strong>
       <button type="button" class="icon-btn" id="btnAssistantClose">✕</button>
     </div>
-    <p id="assistantTip">Posso te ajudar a pular para as 4 janelas, criar uma resenha da obra aberta ou exportar seu backup JSON.</p>
+    <p id="assistantTip">Posso ajudar a pular para as 4 janelas, abrir resenha da obra atual ou baixar o backup JSON.</p>
     <div class="assistant-actions">
       <button type="button" class="icon-btn" id="btnAssistantReview">✍️ Resenha da obra</button>
       <button type="button" class="icon-btn" id="btnAssistantHub">🧭 4 janelas</button>
@@ -602,7 +605,6 @@
     </div>
   </div>
 
-  <!-- Folha de caderno -->
   <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
     <div class="notebook-sheet" role="dialog" aria-modal="true" aria-label="Folha de caderno">
       <div class="sheet-top">
@@ -624,9 +626,27 @@
         </select>
       </div>
 
+      <div class="sheet-editor-tools">
+        <button type="button" class="icon-btn" data-cmd="bold"><b>N</b></button>
+        <button type="button" class="icon-btn" data-cmd="italic"><i>I</i></button>
+        <button type="button" class="icon-btn" id="btnHlYellow">🖍️ Grifar</button>
+        <button type="button" class="icon-btn" id="btnHlOlive">🍃 Marca oliva</button>
+        <span class="sep"></span>
+        <button type="button" class="icon-btn" data-sticker="🌿">🌿</button>
+        <button type="button" class="icon-btn" data-sticker="🔖">🔖</button>
+        <button type="button" class="icon-btn" data-sticker="🕯️">🕯️</button>
+        <button type="button" class="icon-btn" data-sticker="⭐">⭐</button>
+        <button type="button" class="icon-btn" data-sticker="🦆">🦆</button>
+        <button type="button" class="icon-btn" data-sticker="🐇">🐇</button>
+        <span class="sep"></span>
+        <button type="button" class="icon-btn" id="btnAddSheetImage">🖼️ Adicionar imagem</button>
+        <input type="file" id="sheetImageInput" accept="image/*" style="display:none;" />
+      </div>
+
       <div class="sheet-canvas-scroll">
-        <div class="ruled-paper">
+        <div class="ruled-paper" id="ruledPaper">
           <div class="ruled-editor" id="ruledEditor" contenteditable="true"></div>
+          <div class="sheet-overlay-layer" id="sheetOverlayLayer"></div>
         </div>
       </div>
     </div>
@@ -655,6 +675,7 @@
     let activeTool = 'select';
     let isDrawing = false;
     let editingEntryId = null;
+    let draftOverlays = [];
 
     function openFilesDb() {
       return new Promise((resolve, reject) => {
@@ -836,6 +857,16 @@
       return { title, coverDataUrl: '', chapters: chapters.length ? chapters : ['Conteúdo EPUB sem texto extraível.'] };
     }
 
+    function resetReaderState() {
+      pdfDoc = null; epubChapters = []; currentDocType = null; totalPages = 1;
+      if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = ''; }
+      const pdfCanvas = document.getElementById('pdfCanvas');
+      pdfCanvas.getContext('2d').clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+      document.getElementById('textContentBox').textContent = '';
+      document.getElementById('imagePreview').removeAttribute('src');
+      document.getElementById('pagePostitLayer').innerHTML = '';
+    }
+
     const fileInput = document.getElementById('fileInput');
     document.getElementById('btnPickFile').onclick = () => fileInput.click();
     document.getElementById('btnShelfAddFile').onclick = () => { switchTab('leitor', { fullscreen: true }); fileInput.click(); };
@@ -849,8 +880,7 @@
     };
 
     async function loadFileObject(file, docId, startPage = 1) {
-      pdfDoc = null; epubChapters = []; currentDocType = null;
-      if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = ''; }
+      resetReaderState();
       currentDocId = docId; currentDocName = file.name; currentPage = Math.max(1, startPage);
       document.getElementById('docNameLabel').textContent = file.name;
       document.getElementById('readerEmpty').style.display = 'none';
@@ -1035,13 +1065,77 @@
       document.getElementById('sheetTitleInput').value = entry?.title || '';
       document.getElementById('sheetMoodSelect').value = entry?.mood || 'Contemplativo';
       document.getElementById('ruledEditor').innerHTML = entry?.html || '';
+      draftOverlays = entry?.overlays ? JSON.parse(JSON.stringify(entry.overlays)) : [];
       const sel = document.getElementById('sheetBookSelect');
       sel.innerHTML = '<option value="">Obra vinculada (opcional)</option>' + getShelf().map(b => `<option value="${escapeHtml(b.title)}" ${b.title === entry?.bookTitle ? 'selected' : ''}>${escapeHtml(b.title)}</option>`).join('');
+      renderSheetOverlays();
       document.getElementById('sheetBackdrop').classList.add('open');
     }
     function closeSheet() { document.getElementById('sheetBackdrop').classList.remove('open'); }
+    function renderSheetOverlays() {
+      const layer = document.getElementById('sheetOverlayLayer');
+      const paper = document.getElementById('ruledPaper');
+      layer.innerHTML = '';
+      draftOverlays.forEach(item => {
+        const wrap = document.createElement('div');
+        wrap.className = 'sheet-item';
+        wrap.style.left = (item.x ?? 12) + '%'; wrap.style.top = (item.y ?? 12) + '%';
+        wrap.innerHTML = item.type === 'sticker'
+          ? `<span class="sheet-sticker">${escapeHtml(item.value)}</span><button class="remove-item">✕</button>`
+          : `<img class="sheet-photo" src="${item.value}" alt="Imagem anexada" /><button class="remove-item">✕</button>`;
+        wrap.querySelector('.remove-item').onclick = (e) => { e.stopPropagation(); draftOverlays = draftOverlays.filter(o => o.id !== item.id); renderSheetOverlays(); };
+        wrap.addEventListener('pointerdown', (e) => {
+          if (e.target.classList.contains('remove-item')) return;
+          const pRect = paper.getBoundingClientRect(), iRect = wrap.getBoundingClientRect();
+          const ox = e.clientX - iRect.left, oy = e.clientY - iRect.top;
+          wrap.setPointerCapture(e.pointerId);
+          const onMove = (m) => {
+            wrap.style.left = Math.max(4, Math.min(84, ((m.clientX - pRect.left - ox) / pRect.width) * 100)) + '%';
+            wrap.style.top = Math.max(2, Math.min(82, ((m.clientY - pRect.top - oy) / pRect.height) * 100)) + '%';
+          };
+          const onUp = () => { wrap.removeEventListener('pointermove', onMove); wrap.removeEventListener('pointerup', onUp); item.x = parseFloat(wrap.style.left); item.y = parseFloat(wrap.style.top); };
+          wrap.addEventListener('pointermove', onMove);
+          wrap.addEventListener('pointerup', onUp);
+        });
+        layer.appendChild(wrap);
+      });
+    }
+    function wrapSelectionWithClass(cls) {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+      const mark = document.createElement('mark'); mark.className = cls;
+      try { sel.getRangeAt(0).surroundContents(mark); } catch { document.execCommand('hiliteColor', false, '#F6D45C'); }
+      sel.removeAllRanges();
+    }
+    async function compressImageFile(file, maxWidth = 700) {
+      const dataUrl = await blobToDataUrl(file);
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, maxWidth / img.width);
+          const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = dataUrl;
+      });
+    }
     document.getElementById('btnOpenNewSheet').onclick = () => openSheet(null);
     document.getElementById('btnCloseSheet').onclick = closeSheet;
+    document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => document.execCommand(b.dataset.cmd, false, null));
+    document.getElementById('btnHlYellow').onclick = () => wrapSelectionWithClass('hl-amarelo');
+    document.getElementById('btnHlOlive').onclick = () => wrapSelectionWithClass('hl-oliva');
+    document.querySelectorAll('[data-sticker]').forEach(b => b.onclick = () => {
+      draftOverlays.push({ id: 'ov_' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'sticker', value: b.dataset.sticker, x: 58 + (draftOverlays.length * 4) % 22, y: 12 + (draftOverlays.length * 9) % 45 });
+      renderSheetOverlays();
+    });
+    const sheetImageInput = document.getElementById('sheetImageInput');
+    document.getElementById('btnAddSheetImage').onclick = () => sheetImageInput.click();
+    sheetImageInput.onchange = async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      draftOverlays.push({ id: 'ov_' + Date.now(), type: 'image', value: await compressImageFile(file), x: 45, y: 18 });
+      renderSheetOverlays(); sheetImageInput.value = '';
+    };
     document.getElementById('btnSaveSheet').onclick = () => {
       const entry = {
         id: editingEntryId || ('j_' + Date.now()),
@@ -1049,13 +1143,13 @@
         bookTitle: document.getElementById('sheetBookSelect').value,
         mood: document.getElementById('sheetMoodSelect').value,
         html: document.getElementById('ruledEditor').innerHTML,
-        overlays: [],
+        overlays: draftOverlays,
         updatedAt: new Date().toLocaleDateString('pt-BR')
       };
       const list = getJournal();
       const idx = list.findIndex(x => x.id === entry.id);
       if (idx >= 0) list[idx] = entry; else list.unshift(entry);
-      localStorage.setItem(STORAGE_JOURNAL, JSON.stringify(list));
+      try { localStorage.setItem(STORAGE_JOURNAL, JSON.stringify(list)); } catch { alert('Limite de armazenamento local atingido.'); }
       renderJournal(); updateHubCounts(); closeSheet();
     };
     function renderJournal() {
@@ -1072,7 +1166,6 @@
       });
     }
 
-    // Exportar / Importar JSON
     function exportJsonBackup() {
       const keys = Object.keys(localStorage).filter(k => k.includes('obraslidas'));
       const payload = { app: 'obraslidas', exportedAt: new Date().toISOString(), localStorage: {} };
@@ -1110,7 +1203,6 @@
       finally { importInput.value = ''; }
     };
 
-    // Assistente virtual
     const drawer = document.getElementById('assistantDrawer');
     document.getElementById('btnAssistantToggle').onclick = () => drawer.classList.toggle('open');
     document.getElementById('btnAssistantClose').onclick = () => drawer.classList.remove('open');
