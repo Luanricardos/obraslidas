@@ -191,6 +191,7 @@
     .reader-status { font-size: 0.84rem; color: var(--terracota); margin-bottom: 8px; min-height: 18px; font-weight: 600; }
 
     .reader-stage {
+      position: relative;
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -202,6 +203,29 @@
       overflow: auto;
       touch-action: pan-y;
     }
+
+    /* Zonas laterais discretas para virar página por toque */
+    .tap-zone {
+      position: sticky;
+      top: 0;
+      width: 56px;
+      min-height: 460px;
+      flex-shrink: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: rgba(58, 46, 37, 0.28);
+      font-size: 1.3rem;
+      cursor: pointer;
+      z-index: 7;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tap-zone.visible { display: flex; }
+    .tap-zone:active { background: rgba(58, 46, 37, 0.06); color: var(--terracota); }
+
     .page-wrapper {
       position: relative;
       display: inline-block;
@@ -213,9 +237,9 @@
 
     #textContentBox {
       display: none;
-      width: min(760px, 86vw);
-      min-height: 560px;
-      padding: 36px 42px;
+      width: min(720px, 78vw);
+      min-height: 540px;
+      padding: 34px 36px;
       background: #FFFDF8;
       font-family: 'Lora', serif;
       font-size: 1.05rem;
@@ -225,7 +249,7 @@
     }
     #textContentBox p { margin-bottom: 1.05em; text-align: justify; }
 
-    #imagePreview { display: none; max-width: min(840px, 88vw); height: auto; }
+    #imagePreview { display: none; max-width: min(820px, 82vw); height: auto; }
 
     #drawCanvas {
       position: absolute;
@@ -302,24 +326,24 @@
 
     .assistant-fab {
       position: fixed;
-      left: 18px;
-      bottom: 18px;
+      left: 16px;
+      bottom: 16px;
       z-index: 920;
       background: var(--cafe);
       color: #FCF9F2;
       border: none;
       border-radius: 999px;
-      padding: 10px 15px;
-      font-size: 0.83rem;
+      padding: 9px 14px;
+      font-size: 0.82rem;
       font-weight: 600;
       box-shadow: 0 8px 20px rgba(34, 25, 18, 0.24);
       cursor: pointer;
     }
     .assistant-drawer {
       position: fixed;
-      left: 18px;
-      bottom: 66px;
-      width: min(320px, calc(100vw - 36px));
+      left: 16px;
+      bottom: 62px;
+      width: min(310px, calc(100vw - 32px));
       background: var(--bg-cartao);
       border: 1px solid var(--borda);
       border-radius: var(--raio);
@@ -336,7 +360,7 @@
 
     body.focus-mode .sidebar { margin-left: -244px; }
     body.focus-mode .postit-panel, body.hide-postits .postit-panel { margin-right: -272px; }
-    @media (max-width: 900px) { .postit-panel { display: none; } .sidebar { width: 202px; } }
+    @media (max-width: 900px) { .postit-panel { display: none; } .sidebar { width: 202px; } .tap-zone { width: 42px; } }
   </style>
 </head>
 <body>
@@ -412,9 +436,11 @@
         <div class="reader-status" id="readerStatus"></div>
 
         <div class="reader-stage" id="readerStage">
+          <button type="button" class="tap-zone" id="tapPrevZone" aria-label="Página anterior">‹</button>
+
           <div id="readerEmpty" style="text-align:center; color:#6B5B4E; padding:60px 20px;">
             <h3 style="color:#3A2E25; margin-bottom:8px;">Abra um EPUB, PDF ou documento</h3>
-            <p>Deslize para os lados ou use as setas para virar páginas. Selecione trechos para salvar em <strong>Citações</strong>, escreva na página ou cole <strong>Post-its</strong>.</p>
+            <p>Toque nas bordas laterais, deslize ou use as setas para virar páginas. Selecione trechos para salvar em <strong>Citações</strong>, escreva na página ou cole <strong>Post-its</strong>.</p>
           </div>
 
           <div class="page-wrapper" id="pageWrapper" style="display:none;">
@@ -427,6 +453,8 @@
             </div>
             <div id="pagePostitLayer"></div>
           </div>
+
+          <button type="button" class="tap-zone" id="tapNextZone" aria-label="Próxima página">›</button>
         </div>
       </section>
 
@@ -538,7 +566,9 @@
         : `${pCount} post-its e ${qCount} citações salvos. Abra uma obra para começar.`;
     }
 
+    const drawer = document.getElementById('assistantDrawer');
     function switchTab(tab) {
+      drawer.classList.remove('open');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
       const titles = { estante: 'Estante', leitor: 'Leitor', mural: 'Post-its', citacoes: 'Citações' };
@@ -702,6 +732,12 @@
       fileInput.value = '';
     };
 
+    function syncTapZones() {
+      const active = Boolean(currentDocId) && activeTool === 'select';
+      document.getElementById('tapPrevZone').classList.toggle('visible', active && currentPage > 1);
+      document.getElementById('tapNextZone').classList.toggle('visible', active && currentPage < totalPages);
+    }
+
     async function loadFileObject(file, docId, startPage = 1) {
       resetReaderState();
       currentDocId = docId; currentDocName = file.name; currentPage = Math.max(1, startPage);
@@ -740,7 +776,7 @@
           currentDocType = 'image'; totalPages = 1; currentPage = 1;
           currentObjectUrl = URL.createObjectURL(file);
           imgEl.src = currentObjectUrl; imgEl.style.display = 'block';
-          imgEl.onload = () => { syncDrawSize(); loadPageWrite(); renderPagePostits(); };
+          imgEl.onload = () => { syncDrawSize(); loadPageWrite(); renderPagePostits(); syncTapZones(); };
         } else {
           currentDocType = 'flow';
           const raw = await file.text();
@@ -791,11 +827,16 @@
         const pct = Math.round((currentPage / Math.max(1, totalPages)) * 100);
         localStorage.setItem(STORAGE_SHELF, JSON.stringify(getShelf().map(x => x.id === currentDocId ? { ...x, currentPage, totalPages, progressPct: pct } : x)));
       }
-      syncDrawSize(); loadDraw(); loadPageWrite(); renderPagePostits(); updateAssistant();
+      syncDrawSize(); loadDraw(); loadPageWrite(); renderPagePostits(); syncTapZones(); updateAssistant();
     }
 
-    document.getElementById('btnPrevPage').onclick = () => { if (currentPage > 1) { currentPage--; renderCurrentPage(); } };
-    document.getElementById('btnNextPage').onclick = () => { if (currentPage < totalPages) { currentPage++; renderCurrentPage(); } };
+    function goPrevPage() { if (currentPage > 1) { currentPage--; renderCurrentPage(); } }
+    function goNextPage() { if (currentPage < totalPages) { currentPage++; renderCurrentPage(); } }
+
+    document.getElementById('btnPrevPage').onclick = goPrevPage;
+    document.getElementById('btnNextPage').onclick = goNextPage;
+    document.getElementById('tapPrevZone').onclick = goPrevPage;
+    document.getElementById('tapNextZone').onclick = goNextPage;
     document.getElementById('btnFontMinus').onclick = () => { fontSizeRem = Math.max(0.85, +(fontSizeRem - 0.1).toFixed(2)); renderCurrentPage(); };
     document.getElementById('btnFontPlus').onclick = () => { fontSizeRem = Math.min(1.55, +(fontSizeRem + 0.1).toFixed(2)); renderCurrentPage(); };
 
@@ -812,8 +853,8 @@
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
       if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        if (dx < 0 && currentPage < totalPages) { currentPage++; renderCurrentPage(); }
-        if (dx > 0 && currentPage > 1) { currentPage--; renderCurrentPage(); }
+        if (dx < 0) goNextPage();
+        if (dx > 0) goPrevPage();
       }
     }, { passive: true });
 
@@ -821,8 +862,8 @@
       const active = document.getElementById('tab-leitor')?.classList.contains('active');
       const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
       if (!active || typing) return;
-      if (e.key === 'ArrowRight' && currentPage < totalPages) { currentPage++; renderCurrentPage(); }
-      if (e.key === 'ArrowLeft' && currentPage > 1) { currentPage--; renderCurrentPage(); }
+      if (e.key === 'ArrowRight') goNextPage();
+      if (e.key === 'ArrowLeft') goPrevPage();
     });
 
     // Escrever na página
@@ -859,6 +900,7 @@
       drawCanvas.classList.toggle('drawing-active', t === 'pen' || t === 'highlight');
       writeLayer.classList.toggle('writing-active', t === 'write');
       if (t === 'write') pageWriter.focus();
+      syncTapZones();
     }
     document.getElementById('toolSelect').onclick = () => setTool('select');
     document.getElementById('toolWrite').onclick = () => setTool('write');
@@ -1013,7 +1055,6 @@
     };
 
     // Assistente virtual
-    const drawer = document.getElementById('assistantDrawer');
     document.getElementById('btnAssistantToggle').onclick = () => drawer.classList.toggle('open');
     document.getElementById('btnAssistantClose').onclick = () => drawer.classList.remove('open');
     document.getElementById('btnAssistantQuote').onclick = () => { drawer.classList.remove('open'); saveSelectedQuote(); };
