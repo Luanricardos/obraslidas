@@ -132,6 +132,47 @@
     .card h2 { font-size: 1.28rem; margin-bottom: 6px; }
     .card p { color: var(--cafe-suave); line-height: 1.6; font-size: 0.92rem; }
 
+    /* Hub inicial de 4 janelas */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .hub-window {
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 22px;
+      box-shadow: var(--sombra);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      color: var(--cafe);
+    }
+    .hub-window:hover { transform: translateY(-2px); border-color: var(--terracota); }
+    .hub-window .hub-icon { font-size: 1.5rem; }
+    .hub-window .hub-title { font-family: 'Lora', serif; font-size: 1.22rem; font-weight: 600; }
+    .hub-window .hub-desc { font-size: 0.88rem; color: var(--cafe-suave); line-height: 1.5; }
+    .hub-window .hub-meta { margin-top: auto; padding-top: 8px; font-size: 0.78rem; font-weight: 700; color: var(--oliva); }
+
+    .assistant-banner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      background: #F4EDE0;
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      padding: 16px 20px;
+    }
+    .assistant-banner strong { font-family: 'Lora', serif; font-size: 1.02rem; display: block; margin-bottom: 3px; }
+    .assistant-banner p { font-size: 0.86rem; color: var(--cafe-suave); }
+
     .shelf-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .shelf-stats { font-size: 0.88rem; color: var(--cafe-suave); font-weight: 600; }
     .shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
@@ -246,19 +287,18 @@
     .page-note {
       position: absolute;
       width: 185px;
-      background: rgba(248, 232, 166, 0.82);
-      border: 1px solid #DFC772;
+      background: rgba(248, 232, 166, 0.45);
+      border: 1px solid rgba(199, 168, 72, 0.55);
       border-radius: 8px;
       padding: 10px;
-      box-shadow: 0 6px 14px rgba(58, 46, 37, 0.18);
+      box-shadow: 0 6px 14px rgba(58, 46, 37, 0.14);
       font-size: 0.8rem;
       color: #3E331F;
       pointer-events: auto;
       cursor: move;
       user-select: none;
-      transition: background 0.15s ease;
     }
-    .page-note:hover, .page-note:focus-within { background: rgba(248, 232, 166, 0.98); }
+    .page-note:hover, .page-note:focus-within { background: rgba(248, 232, 166, 0.96); }
     .page-note-header { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: #7A6332; margin-bottom: 4px; }
     .page-note-header button { background: transparent; border: none; cursor: pointer; font-weight: 700; }
 
@@ -281,13 +321,12 @@
     .sheet-backdrop.open { display: flex; }
     .notebook-sheet { width: min(860px, 96vw); max-height: 92dvh; background: #FCF9F0; border: 1px solid #D6CBB4; border-radius: 16px; box-shadow: 0 22px 60px rgba(34, 25, 18, 0.35); display: flex; flex-direction: column; overflow: hidden; }
     .sheet-top { background: var(--bg-sidebar); border-bottom: 1px solid var(--borda); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .sheet-editor-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 18px; background: #F4EDE0; border-bottom: 1px solid var(--borda); }
     .sheet-fields { display: grid; grid-template-columns: 1fr 190px 150px; gap: 10px; padding: 14px 24px 0; }
     .sheet-fields input, .sheet-fields select { padding: 8px 11px; border-radius: 9px; border: 1px solid var(--borda); background: #FFFDF8; color: var(--cafe); font-family: inherit; font-size: 0.86rem; }
     .sheet-canvas-scroll { flex: 1; overflow: auto; padding: 18px 24px 24px; }
     .ruled-paper {
       position: relative;
-      min-height: 460px;
+      min-height: 420px;
       border-radius: 10px;
       border: 1px solid #E2D7C1;
       padding: 24px 28px 24px 54px;
@@ -296,16 +335,7 @@
         linear-gradient(90deg, transparent 42px, rgba(166, 93, 67, 0.28) 42px, rgba(166, 93, 67, 0.28) 44px, transparent 44px),
         repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(107, 91, 78, 0.16) 31px, rgba(107, 91, 78, 0.16) 32px);
     }
-    .ruled-editor { min-height: 410px; font-family: 'Lora', serif; font-size: 1.02rem; line-height: 32px; color: var(--cafe); outline: none; position: relative; z-index: 2; }
-    .ruled-editor:empty::before { content: 'Escreva sua resenha, impressão de leitura ou roteiro aqui...'; color: #9A8B7C; font-style: italic; }
-    .ruled-editor mark.hl-amarelo { background: rgba(246, 212, 92, 0.55); padding: 1px 3px; border-radius: 3px; }
-    .ruled-editor mark.hl-oliva { background: rgba(91, 107, 79, 0.28); padding: 1px 3px; border-radius: 3px; }
-    .sheet-overlay-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-    .sheet-item { position: absolute; pointer-events: auto; cursor: move; user-select: none; touch-action: none; }
-    .sheet-sticker { font-size: 2.1rem; filter: drop-shadow(0 3px 6px rgba(58, 46, 37, 0.18)); }
-    .sheet-photo { width: 170px; border-radius: 8px; border: 4px solid #fff; box-shadow: 0 6px 16px rgba(58, 46, 37, 0.22); display: block; }
-    .sheet-item .remove-item { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; border-radius: 999px; border: none; background: var(--terracota); color: #fff; font-size: 0.72rem; cursor: pointer; display: none; }
-    .sheet-item:hover .remove-item { display: block; }
+    .ruled-editor { min-height: 370px; font-family: 'Lora', serif; font-size: 1.02rem; line-height: 32px; color: var(--cafe); outline: none; }
 
     .postit-panel { width: 276px; background: var(--bg-sidebar); border-left: 1px solid var(--borda); padding: 20px 16px; display: flex; flex-direction: column; flex-shrink: 0; transition: margin-right 0.25s ease; }
     .postit-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--borda); background: #FFFDF6; font-family: inherit; font-size: 0.85rem; resize: none; margin-bottom: 8px; }
@@ -314,9 +344,70 @@
     .postit-item small { display: block; font-size: 0.68rem; font-weight: 700; opacity: 0.75; margin-bottom: 3px; }
     .postit-item button { position: absolute; top: 6px; right: 6px; background: transparent; border: none; cursor: pointer; }
 
+    /* Botão flutuante de post-its no modo leitura em tela cheia */
+    .fab-postit {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 920;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--terracota);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 24px rgba(58, 46, 37, 0.28);
+      cursor: pointer;
+    }
+
+    /* Gaveta do assistente virtual (você) */
+    .assistant-fab {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      z-index: 920;
+      background: var(--cafe);
+      color: #FCF9F2;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(34, 25, 18, 0.24);
+      cursor: pointer;
+    }
+    .assistant-drawer {
+      position: fixed;
+      left: 22px;
+      bottom: 70px;
+      width: min(340px, calc(100vw - 44px));
+      background: var(--bg-cartao);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      box-shadow: 0 18px 42px rgba(34, 25, 18, 0.26);
+      padding: 16px;
+      z-index: 940;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .assistant-drawer.open { display: flex; }
+    .assistant-drawer p { font-size: 0.85rem; color: var(--cafe-suave); line-height: 1.5; }
+    .assistant-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    body.reader-fullscreen .sidebar,
+    body.reader-fullscreen .topbar,
+    body.reader-fullscreen .postit-panel { display: none; }
+    body.reader-fullscreen .content-scroll { padding: 14px; }
+    body.reader-fullscreen .fab-postit { display: flex; }
+
     body.focus-mode .sidebar { margin-left: -252px; }
     body.focus-mode .postit-panel, body.hide-postits .postit-panel { margin-right: -276px; }
-    @media (max-width: 900px) { .postit-panel { display: none; } .sidebar { width: 206px; } }
+    @media (max-width: 900px) { .postit-panel { display: none; } .sidebar { width: 206px; } .hub-grid { grid-template-columns: 1fr; } }
     @media (max-width: 720px) { .sheet-fields { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -325,14 +416,15 @@
   <aside class="sidebar">
     <div class="brand">
       <h1>Meu Espaço</h1>
-      <p>Caderno & biblioteca pessoal</p>
+      <p>Caderno &amp; biblioteca pessoal</p>
     </div>
 
     <nav class="nav-list">
-      <button class="nav-btn active" data-tab="estante">📚 Estante</button>
-      <button class="nav-btn" data-tab="leitor">📖 Leitor de Arquivos</button>
-      <button class="nav-btn" data-tab="mural">📌 Mural de Post-its</button>
-      <button class="nav-btn" data-tab="diario">✒️ Diário & Resenhas</button>
+      <button class="nav-btn active" data-tab="inicio">🧭 Início (4 janelas)</button>
+      <button class="nav-btn" data-tab="estante">📚 Leituras / Estante</button>
+      <button class="nav-btn" data-tab="leitor">📖 Leitor em Tela Cheia</button>
+      <button class="nav-btn" data-tab="diario">✒️ Anotações &amp; Resenhas</button>
+      <button class="nav-btn" data-tab="mural">📌 Post-its</button>
       <button class="nav-btn" data-tab="citacoes">❝ Citações</button>
     </nav>
 
@@ -346,18 +438,63 @@
 
   <main class="main-area">
     <header class="topbar">
-      <div class="topbar-title" id="topbarTitle">Estante</div>
+      <div class="topbar-title" id="topbarTitle">Início</div>
       <div class="topbar-actions">
         <button class="icon-btn" id="btnTogglePostits">📌 Post-its</button>
       </div>
     </header>
 
     <div class="content-scroll">
-      <section class="tab-panel active" id="tab-estante">
+      <!-- Hub inicial com 4 janelas selecionáveis -->
+      <section class="tab-panel active" id="tab-inicio">
+        <div class="hub-grid">
+          <button type="button" class="hub-window" data-jump="diario">
+            <span class="hub-icon">✒️</span>
+            <span class="hub-title">Anotações</span>
+            <span class="hub-desc">Diário, ensaios, roteiros e resenhas em folha pautada.</span>
+            <span class="hub-meta" id="hubCountJournal">0 folhas salvas</span>
+          </button>
+
+          <button type="button" class="hub-window" data-jump="estante">
+            <span class="hub-icon">📚</span>
+            <span class="hub-title">Leituras</span>
+            <span class="hub-desc">Estante de EPUB, PDF, TXT e imagens com abertura em tela cheia.</span>
+            <span class="hub-meta" id="hubCountShelf">0 obras na estante</span>
+          </button>
+
+          <button type="button" class="hub-window" data-jump="mural">
+            <span class="hub-icon">📌</span>
+            <span class="hub-title">Post-its</span>
+            <span class="hub-desc">Mural centralizado e notas coladas por página com filtro por obra.</span>
+            <span class="hub-meta" id="hubCountPostits">0 post-its</span>
+          </button>
+
+          <button type="button" class="hub-window" data-jump="citacoes">
+            <span class="hub-icon">❝</span>
+            <span class="hub-title">Citações</span>
+            <span class="hub-desc">Trechos marcantes, referências e passagens para rever.</span>
+            <span class="hub-meta">Espaço reservado</span>
+          </button>
+        </div>
+
+        <div class="assistant-banner">
+          <div>
+            <strong>Assistente Virtual (Gemini)</strong>
+            <p id="assistantSummary">Pronto para ajudar a organizar suas leituras, revisar resenhas e lembrar do backup JSON.</p>
+          </div>
+          <div class="assistant-actions">
+            <button type="button" class="action-btn" id="btnBannerOpenReader">Abrir Leitor</button>
+            <button type="button" class="action-btn outline" id="btnBannerBackup">Baixar JSON</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Leituras / Estante -->
+      <section class="tab-panel" id="tab-estante">
         <div class="card shelf-header">
           <div>
-            <h2>📚 Estante de Obras & Documentos</h2>
-            <p>EPUB, PDF, TXT, MD, HTML e imagens ficam salvos localmente para reabrir sem perder a obra.</p>
+            <h2>📚 Leituras &amp; Estante</h2>
+            <p>Ao abrir uma obra, o leitor entra em tela cheia com botão flutuante de post-its.</p>
           </div>
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
             <span class="shelf-stats" id="shelfAverageLabel">Média geral: —</span>
@@ -367,8 +504,10 @@
         <div class="shelf-grid" id="shelfGrid"></div>
       </section>
 
+      <!-- Leitor em Tela Cheia -->
       <section class="tab-panel" id="tab-leitor">
         <div class="reader-toolbar">
+          <button type="button" class="icon-btn" id="btnExitFullscreen">← Sair da tela cheia</button>
           <button type="button" class="action-btn" id="btnPickFile">📂 Abrir EPUB / PDF / Arquivo</button>
           <input type="file" id="fileInput" accept=".epub,.pdf,.txt,.md,.html,.htm,image/*" style="display:none;" />
           <span class="page-info" id="docNameLabel">Nenhum arquivo aberto</span>
@@ -382,10 +521,7 @@
           <button class="icon-btn" id="toolSelect">🖱️ Selecionar</button>
           <button class="icon-btn" id="toolPen">✏️ Caneta</button>
           <button class="icon-btn" id="toolHighlight">🖍️ Marca-texto</button>
-          <button class="icon-btn" id="toolClearDraw">🧹 Limpar traços</button>
-
-          <div class="sep"></div>
-          <button class="action-btn terracota" id="btnAddPagePostit">+ Post-it na página</button>
+          <button class="icon-btn" id="toolClearDraw">🧹 Limpar</button>
         </div>
 
         <div class="reader-status" id="readerStatus"></div>
@@ -406,10 +542,23 @@
         </div>
       </section>
 
+      <!-- Anotações / Diário & Resenhas -->
+      <section class="tab-panel" id="tab-diario">
+        <div class="card journal-toolbar">
+          <div>
+            <h2>✒️ Anotações, Diário &amp; Resenhas</h2>
+            <p>Abra uma folha pautada flutuante para escrever resenhas, ensaios e roteiros.</p>
+          </div>
+          <button class="action-btn terracota" id="btnOpenNewSheet">+ Nova página</button>
+        </div>
+        <div class="journal-grid" id="journalGrid"></div>
+      </section>
+
+      <!-- Post-its -->
       <section class="tab-panel" id="tab-mural">
         <div class="card">
-          <h2>📌 Mural centralizado de Post-its</h2>
-          <p>Todas as notas anexadas nas páginas das obras e nos post-its rápidos ficam reunidas aqui.</p>
+          <h2>📌 Mural de Post-its</h2>
+          <p>Notas rápidas e notas coladas nas páginas das obras.</p>
         </div>
         <div class="mural-controls">
           <select id="muralFilterBook"><option value="all">Todas as obras</option></select>
@@ -418,19 +567,12 @@
         <div class="corkboard" id="corkboard"></div>
       </section>
 
-      <section class="tab-panel" id="tab-diario">
-        <div class="card journal-toolbar">
-          <div>
-            <h2>✒️ Diário & Resenhas</h2>
-            <p>Abra uma folha de caderno flutuante para escrever, grifar, colar stickers e anexar imagens.</p>
-          </div>
-          <button class="action-btn terracota" id="btnOpenNewSheet">+ Nova página</button>
-        </div>
-        <div class="journal-grid" id="journalGrid"></div>
-      </section>
-
+      <!-- Citações -->
       <section class="tab-panel" id="tab-citacoes">
-        <div class="card"><h2>❝ Citações</h2><p>Em breve, trechos favoritos com página e obra.</p></div>
+        <div class="card">
+          <h2>❝ Citações</h2>
+          <p>Use os post-its com o nome da obra e página ou abra uma folha em Anotações para reunir suas citações favoritas.</p>
+        </div>
       </section>
     </div>
   </main>
@@ -442,6 +584,25 @@
     <div class="postit-list" id="postitList"></div>
   </aside>
 
+  <!-- Botão flutuante de Post-its na leitura em tela cheia -->
+  <button type="button" class="fab-postit" id="fabPostit">+ Post-it na página</button>
+
+  <!-- Assistente virtual (você) -->
+  <button type="button" class="assistant-fab" id="btnAssistantToggle">💬 Assistente</button>
+  <div class="assistant-drawer" id="assistantDrawer" role="dialog" aria-label="Assistente virtual">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong class="serif">Assistente Virtual</strong>
+      <button type="button" class="icon-btn" id="btnAssistantClose">✕</button>
+    </div>
+    <p id="assistantTip">Posso te ajudar a pular para as 4 janelas, criar uma resenha da obra aberta ou exportar seu backup JSON.</p>
+    <div class="assistant-actions">
+      <button type="button" class="icon-btn" id="btnAssistantReview">✍️ Resenha da obra</button>
+      <button type="button" class="icon-btn" id="btnAssistantHub">🧭 4 janelas</button>
+      <button type="button" class="icon-btn" id="btnAssistantExport">⬇️ JSON</button>
+    </div>
+  </div>
+
+  <!-- Folha de caderno -->
   <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
     <div class="notebook-sheet" role="dialog" aria-modal="true" aria-label="Folha de caderno">
       <div class="sheet-top">
@@ -463,27 +624,9 @@
         </select>
       </div>
 
-      <div class="sheet-editor-tools">
-        <button type="button" class="icon-btn" data-cmd="bold"><b>N</b></button>
-        <button type="button" class="icon-btn" data-cmd="italic"><i>I</i></button>
-        <button type="button" class="icon-btn" id="btnHlYellow">🖍️ Grifar</button>
-        <button type="button" class="icon-btn" id="btnHlOlive">🍃 Marca oliva</button>
-        <span class="sep"></span>
-        <button type="button" class="icon-btn" data-sticker="🌿">🌿</button>
-        <button type="button" class="icon-btn" data-sticker="🔖">🔖</button>
-        <button type="button" class="icon-btn" data-sticker="🕯️">🕯️</button>
-        <button type="button" class="icon-btn" data-sticker="⭐">⭐</button>
-        <button type="button" class="icon-btn" data-sticker="🦆">🦆</button>
-        <button type="button" class="icon-btn" data-sticker="🐇">🐇</button>
-        <span class="sep"></span>
-        <button type="button" class="icon-btn" id="btnAddSheetImage">🖼️ Adicionar imagem</button>
-        <input type="file" id="sheetImageInput" accept="image/*" style="display:none;" />
-      </div>
-
       <div class="sheet-canvas-scroll">
-        <div class="ruled-paper" id="ruledPaper">
+        <div class="ruled-paper">
           <div class="ruled-editor" id="ruledEditor" contenteditable="true"></div>
-          <div class="sheet-overlay-layer" id="sheetOverlayLayer"></div>
         </div>
       </div>
     </div>
@@ -512,16 +655,13 @@
     let activeTool = 'select';
     let isDrawing = false;
     let editingEntryId = null;
-    let draftOverlays = [];
 
     function openFilesDb() {
       return new Promise((resolve, reject) => {
         if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(DB_STORE)) {
-            req.result.createObjectStore(DB_STORE);
-          }
+          if (!req.result.objectStoreNames.contains(DB_STORE)) req.result.createObjectStore(DB_STORE);
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -531,8 +671,7 @@
     async function saveFileToDb(id, file) {
       try {
         const db = await openFilesDb();
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).put(file, id);
+        db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).put(file, id);
       } catch {}
     }
 
@@ -544,94 +683,81 @@
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         });
-      } catch {
-        return null;
-      }
+      } catch { return null; }
     }
 
     const getShelf = () => JSON.parse(localStorage.getItem(STORAGE_SHELF) || '[]');
     const getPostits = () => JSON.parse(localStorage.getItem(STORAGE_POSTITS) || '[]');
     const getJournal = () => JSON.parse(localStorage.getItem(STORAGE_JOURNAL) || '[]');
 
-    function saveShelfSafe(list) {
-      try { localStorage.setItem(STORAGE_SHELF, JSON.stringify(list)); }
-      catch { localStorage.setItem(STORAGE_SHELF, JSON.stringify(list.map((x, i) => i > 2 ? { ...x, cover: '' } : x))); }
-      renderShelf();
-    }
-
-    function savePostits(list) {
-      localStorage.setItem(STORAGE_POSTITS, JSON.stringify(list));
-      renderQuickPostits();
-      renderMural();
-      renderPagePostits();
-    }
-
-    function saveJournalSafe(list) {
-      try { localStorage.setItem(STORAGE_JOURNAL, JSON.stringify(list)); }
-      catch { alert('O armazenamento local atingiu o limite.'); }
-      renderJournal();
-    }
-
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    function formatStars(avg) {
-      const rounded = Math.round(avg * 2) / 2;
-      const full = Math.floor(rounded);
-      const half = rounded % 1 === 0.5 ? 1 : 0;
-      return '★'.repeat(full) + (half ? '⯪' : '') + '☆'.repeat(5 - full - half);
+    function updateHubCounts() {
+      const shelf = getShelf();
+      const postits = getPostits();
+      const journal = getJournal();
+      document.getElementById('hubCountShelf').textContent = `${shelf.length} obra(s) na estante`;
+      document.getElementById('hubCountPostits').textContent = `${postits.length} post-it(s)`;
+      document.getElementById('hubCountJournal').textContent = `${journal.length} folha(s) salva(s)`;
+      document.getElementById('assistantSummary').textContent = currentDocName
+        ? `Leitura ativa: ${currentDocName} (Pág. ${currentPage}/${totalPages}). ${journal.length} anotações e ${postits.length} post-its salvos.`
+        : `${shelf.length} obras, ${journal.length} anotações e ${postits.length} post-its prontos no navegador.`;
     }
 
-    function averageRating(ratings) {
-      if (!ratings || !ratings.length) return 0;
-      return ratings.reduce((a, b) => a + Number(b), 0) / ratings.length;
-    }
-
-    function calcProgress(item) {
-      const total = Math.max(1, Number(item.totalPages) || 1);
-      const cur = Math.min(total, Math.max(1, Number(item.currentPage) || 1));
-      return Math.round((cur / total) * 100);
-    }
-
-    function switchTab(tab) {
+    function switchTab(tab, opts = {}) {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
-      const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
-      if (btn) document.getElementById('topbarTitle').textContent = btn.textContent.replace(/^[^\s]+\s/, '');
+      const titles = { inicio: 'Início', estante: 'Leituras', leitor: 'Leitor em Tela Cheia', diario: 'Anotações', mural: 'Post-its', citacoes: 'Citações' };
+      document.getElementById('topbarTitle').textContent = titles[tab] || 'Meu Espaço';
+      document.body.classList.toggle('reader-fullscreen', tab === 'leitor' && Boolean(opts.fullscreen));
       if (tab === 'estante') renderShelf();
       if (tab === 'mural') renderMural();
       if (tab === 'diario') renderJournal();
+      updateHubCounts();
     }
-    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab, { fullscreen: b.dataset.tab === 'leitor' })));
+    document.querySelectorAll('.hub-window').forEach(w => w.addEventListener('click', () => {
+      const target = w.dataset.jump;
+      switchTab(target, { fullscreen: target === 'leitor' });
+    }));
+
+    document.getElementById('btnExitFullscreen').addEventListener('click', () => switchTab('estante'));
     document.getElementById('btnToggleFocus').addEventListener('click', () => document.body.classList.toggle('focus-mode'));
     document.getElementById('btnTogglePostits').addEventListener('click', () => document.body.classList.toggle('hide-postits'));
+    document.getElementById('btnBannerOpenReader').addEventListener('click', () => switchTab('leitor', { fullscreen: true }));
+
+    function saveShelfSafe(list) {
+      try { localStorage.setItem(STORAGE_SHELF, JSON.stringify(list)); }
+      catch { localStorage.setItem(STORAGE_SHELF, JSON.stringify(list.map((x, i) => i > 2 ? { ...x, cover: '' } : x))); }
+      renderShelf();
+      updateHubCounts();
+    }
 
     function upsertShelfItem(item) {
       const list = getShelf();
       const idx = list.findIndex(x => x.id === item.id);
-      if (idx >= 0) {
-        list[idx] = { ...list[idx], ...item, cover: item.cover || list[idx].cover, ratings: list[idx].ratings || [] };
-      } else {
-        list.unshift({ ratings: [], currentPage: 1, totalPages: 1, progressPct: 0, ...item });
-      }
+      if (idx >= 0) list[idx] = { ...list[idx], ...item, cover: item.cover || list[idx].cover, ratings: list[idx].ratings || [] };
+      else list.unshift({ ratings: [], currentPage: 1, totalPages: 1, progressPct: 0, ...item });
       saveShelfSafe(list);
     }
 
-    function updateShelfProgress(id, page, total) {
-      const list = getShelf();
-      const idx = list.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      list[idx] = { ...list[idx], currentPage: page, totalPages: total, progressPct: calcProgress({ currentPage: page, totalPages: total }) };
-      saveShelfSafe(list);
+    function formatStars(avg) {
+      const r = Math.round(avg * 2) / 2;
+      const f = Math.floor(r);
+      const h = r % 1 === 0.5 ? 1 : 0;
+      return '★'.repeat(f) + (h ? '⯪' : '') + '☆'.repeat(5 - f - h);
     }
+    const averageRating = ratings => (!ratings || !ratings.length) ? 0 : ratings.reduce((a, b) => a + Number(b), 0) / ratings.length;
+    const calcProgress = item => Math.round((Math.min(Math.max(1, item.totalPages || 1), Math.max(1, item.currentPage || 1)) / Math.max(1, item.totalPages || 1)) * 100);
 
     function renderShelf() {
       const list = getShelf();
       const grid = document.getElementById('shelfGrid');
-      const avgLabel = document.getElementById('shelfAverageLabel');
       const allAvgs = list.map(i => averageRating(i.ratings)).filter(n => n > 0);
-      avgLabel.textContent = allAvgs.length
+      document.getElementById('shelfAverageLabel').textContent = allAvgs.length
         ? `Média geral: ${(allAvgs.reduce((a, b) => a + b, 0) / allAvgs.length).toFixed(1)} / 5,0 (${list.length} obras)`
         : `${list.length} obras salvas`;
 
@@ -644,11 +770,8 @@
       list.forEach(item => {
         const avg = averageRating(item.ratings);
         const pct = item.progressPct ?? calcProgress(item);
-        const curP = item.currentPage || 1;
-        const totP = item.totalPages || 1;
         const card = document.createElement('div');
         card.className = 'book-card';
-
         const coverHtml = item.cover
           ? `<img class="book-cover" src="${item.cover}" alt="Capa de ${escapeHtml(item.title)}" />`
           : `<div class="book-cover">${escapeHtml(item.format.toUpperCase())}<br/>${escapeHtml(item.title.slice(0, 28))}</div>`;
@@ -658,65 +781,32 @@
           <div class="book-info">
             <span class="book-format">${escapeHtml(item.format)}</span>
             <div class="book-title">${escapeHtml(item.title)}</div>
-            <div class="rating-row">
-              <span class="stars">${avg ? formatStars(avg) : '☆☆☆☆☆'}</span>
-              <span class="rating-num">${avg ? avg.toFixed(1) + '/5' : 'Sem nota'}</span>
-            </div>
+            <div class="rating-row"><span class="stars">${avg ? formatStars(avg) : '☆☆☆☆☆'}</span><span class="rating-num">${avg ? avg.toFixed(1) + '/5' : 'Sem nota'}</span></div>
             <div class="progress-wrap">
-              <div class="progress-label"><span>${pct}% lido</span><span>Pág. ${curP}/${totP}</span></div>
+              <div class="progress-label"><span>${pct}% lido</span><span>Pág. ${item.currentPage || 1}/${item.totalPages || 1}</span></div>
               <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             </div>
             <div class="book-controls">
-              <select class="rate-select">
-                <option value="">Avaliar...</option>
-                <option value="5">5,0 ★</option>
-                <option value="4.5">4,5 ★</option>
-                <option value="4">4,0 ★</option>
-                <option value="3.5">3,5 ★</option>
-                <option value="3">3,0 ★</option>
-                <option value="2">2,0 ★</option>
-                <option value="1">1,0 ★</option>
-              </select>
-              <button class="open-btn">Abrir</button>
+              <button class="open-btn">Abrir em tela cheia</button>
               <button class="review-btn">Resenha</button>
               <button class="del-btn">Remover</button>
             </div>
           </div>
         `;
-
-        card.querySelector('.rate-select').addEventListener('change', (e) => {
-          const val = parseFloat(e.target.value);
-          if (!val) return;
-          saveShelfSafe(getShelf().map(x => x.id === item.id ? { ...x, ratings: [...(x.ratings || []), val] } : x));
-        });
-
-        card.querySelector('.open-btn').addEventListener('click', async () => {
-          switchTab('leitor');
+        card.querySelector('.open-btn').onclick = async () => {
+          switchTab('leitor', { fullscreen: true });
           const file = await getFileFromDb(item.id);
-          if (file) {
-            await loadFileObject(file, item.id, item.currentPage || 1);
-          } else {
-            document.getElementById('readerStatus').textContent =
-              `Arquivo de "${item.title}" não encontrado no armazenamento local. Clique em "Abrir EPUB / PDF / Arquivo" para reenviar uma vez.`;
-          }
-        });
-
-        card.querySelector('.review-btn').addEventListener('click', () => {
-          switchTab('diario');
-          openSheet({ bookTitle: item.title, title: `Resenha — ${item.title}` });
-        });
-
-        card.querySelector('.del-btn').addEventListener('click', () => saveShelfSafe(getShelf().filter(x => x.id !== item.id)));
+          if (file) await loadFileObject(file, item.id, item.currentPage || 1);
+          else document.getElementById('readerStatus').textContent = `Arquivo de "${item.title}" não está no IndexedDB deste aparelho. Use "Abrir EPUB / PDF / Arquivo" para reenviar uma vez.`;
+        };
+        card.querySelector('.review-btn').onclick = () => { switchTab('diario'); openSheet({ bookTitle: item.title, title: `Resenha — ${item.title}` }); };
+        card.querySelector('.del-btn').onclick = () => saveShelfSafe(getShelf().filter(x => x.id !== item.id));
         grid.appendChild(card);
       });
     }
 
     function blobToDataUrl(blob) {
-      return new Promise((resolve) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.readAsDataURL(blob);
-      });
+      return new Promise(resolve => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
     }
 
     async function parseEpub(file) {
@@ -726,18 +816,7 @@
       const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
       const opfXml = await zip.file(opfPath)?.async('string') || '';
       const title = opfXml.match(/<dc:title[^>]*>([^<]+)<\/dc:title>/i)?.[1]?.trim() || file.name.replace(/\.epub$/i, '');
-
-      let coverDataUrl = '';
       const manifestItems = [...opfXml.matchAll(/<item\b[^>]*>/gi)].map(m => m[0]);
-      const coverMeta = opfXml.match(/<meta[^>]*name="cover"[^>]*content="([^"]+)"/i);
-      let coverHref = '';
-      if (coverMeta) coverHref = manifestItems.find(t => t.includes(`id="${coverMeta[1]}"`))?.match(/href="([^"]+)"/i)?.[1] || '';
-      if (!coverHref) coverHref = manifestItems.find(t => /properties="[^"]*cover-image/i.test(t))?.match(/href="([^"]+)"/i)?.[1] || '';
-      if (coverHref) {
-        const coverFile = zip.file((opfDir + coverHref).replace(/\/\.\//g, '/')) || zip.file(coverHref);
-        if (coverFile) coverDataUrl = await blobToDataUrl(await coverFile.async('blob'));
-      }
-
       const idToHref = new Map();
       manifestItems.forEach(t => {
         const id = t.match(/\bid="([^"]+)"/i)?.[1];
@@ -754,48 +833,29 @@
         const text = (doc.body?.innerText || '').trim();
         if (text.length > 20) chapters.push(text);
       }
-      return { title, coverDataUrl, chapters: chapters.length ? chapters : ['Conteúdo EPUB sem texto extraível.'] };
-    }
-
-    function resetReaderState() {
-      pdfDoc = null;
-      epubChapters = [];
-      currentDocType = null;
-      totalPages = 1;
-      if (currentObjectUrl) {
-        URL.revokeObjectURL(currentObjectUrl);
-        currentObjectUrl = '';
-      }
-      const pdfCanvas = document.getElementById('pdfCanvas');
-      pdfCanvas.getContext('2d').clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
-      document.getElementById('textContentBox').textContent = '';
-      document.getElementById('imagePreview').removeAttribute('src');
-      document.getElementById('pagePostitLayer').innerHTML = '';
+      return { title, coverDataUrl: '', chapters: chapters.length ? chapters : ['Conteúdo EPUB sem texto extraível.'] };
     }
 
     const fileInput = document.getElementById('fileInput');
-    document.getElementById('btnPickFile').addEventListener('click', () => fileInput.click());
-    document.getElementById('btnShelfAddFile').addEventListener('click', () => { switchTab('leitor'); fileInput.click(); });
-
-    fileInput.addEventListener('change', async (e) => {
+    document.getElementById('btnPickFile').onclick = () => fileInput.click();
+    document.getElementById('btnShelfAddFile').onclick = () => { switchTab('leitor', { fullscreen: true }); fileInput.click(); };
+    fileInput.onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const docId = `${file.name}__${file.size}__${file.lastModified || 0}`;
       await saveFileToDb(docId, file);
       await loadFileObject(file, docId, 1);
       fileInput.value = '';
-    });
+    };
 
     async function loadFileObject(file, docId, startPage = 1) {
-      resetReaderState();
-      const statusEl = document.getElementById('readerStatus');
-      statusEl.textContent = 'Carregando arquivo...';
-      currentDocId = docId;
-      currentDocName = file.name;
-      currentPage = Math.max(1, startPage);
+      pdfDoc = null; epubChapters = []; currentDocType = null;
+      if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = ''; }
+      currentDocId = docId; currentDocName = file.name; currentPage = Math.max(1, startPage);
       document.getElementById('docNameLabel').textContent = file.name;
       document.getElementById('readerEmpty').style.display = 'none';
       document.getElementById('pageWrapper').style.display = 'inline-block';
+      document.getElementById('readerStatus').textContent = 'Carregando...';
 
       const pdfCanvas = document.getElementById('pdfCanvas');
       const textBox = document.getElementById('textContentBox');
@@ -813,41 +873,31 @@
           totalPages = epubChapters.length;
           currentPage = Math.min(currentPage, totalPages);
           textBox.style.display = 'block';
-          upsertShelfItem({ id: docId, title: parsed.title, format: 'epub', cover: parsed.coverDataUrl, totalPages });
+          upsertShelfItem({ id: docId, title: parsed.title, format: 'epub', totalPages });
           await renderCurrentPage();
         } else if (ext === 'pdf') {
           currentDocType = 'pdf';
-          const buf = await file.arrayBuffer();
-          pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+          pdfDoc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
           totalPages = pdfDoc.numPages;
           currentPage = Math.min(currentPage, totalPages);
           pdfCanvas.style.display = 'block';
           await renderCurrentPage();
-          try {
-            upsertShelfItem({ id: docId, title: file.name.replace(/\.pdf$/i, ''), format: 'pdf', cover: pdfCanvas.toDataURL('image/jpeg', 0.5), totalPages });
-          } catch {}
+          try { upsertShelfItem({ id: docId, title: file.name.replace(/\.pdf$/i, ''), format: 'pdf', cover: pdfCanvas.toDataURL('image/jpeg', 0.5), totalPages }); } catch {}
         } else if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
-          currentDocType = 'image';
-          totalPages = 1;
-          currentPage = 1;
+          currentDocType = 'image'; totalPages = 1; currentPage = 1;
           currentObjectUrl = URL.createObjectURL(file);
-          imgEl.src = currentObjectUrl;
-          imgEl.style.display = 'block';
-          const thumb = await blobToDataUrl(file);
-          upsertShelfItem({ id: docId, title: file.name, format: ext, cover: thumb, totalPages: 1 });
+          imgEl.src = currentObjectUrl; imgEl.style.display = 'block';
           imgEl.onload = () => { syncDrawSize(); renderPagePostits(); };
         } else {
-          currentDocType = 'text';
-          totalPages = 1;
-          currentPage = 1;
-          textBox.textContent = await file.text();
-          textBox.style.display = 'block';
+          currentDocType = 'text'; totalPages = 1; currentPage = 1;
+          textBox.textContent = await file.text(); textBox.style.display = 'block';
           setTimeout(() => { syncDrawSize(); renderPagePostits(); }, 40);
         }
-        statusEl.textContent = '';
+        document.getElementById('readerStatus').textContent = '';
       } catch (err) {
-        statusEl.textContent = `Não foi possível abrir o arquivo: ${err.message || err}`;
+        document.getElementById('readerStatus').textContent = 'Erro ao abrir: ' + (err.message || err);
       }
+      updateHubCounts();
     }
 
     async function renderCurrentPage() {
@@ -856,20 +906,20 @@
         const page = await pdfDoc.getPage(currentPage);
         const vp = page.getViewport({ scale: 1.3 });
         const canvas = document.getElementById('pdfCanvas');
-        canvas.width = vp.width;
-        canvas.height = vp.height;
+        canvas.width = vp.width; canvas.height = vp.height;
         await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
       } else if (currentDocType === 'epub') {
         document.getElementById('textContentBox').textContent = epubChapters[currentPage - 1] || '';
       }
-      if (currentDocId) updateShelfProgress(currentDocId, currentPage, totalPages);
-      syncDrawSize();
-      loadDraw();
-      renderPagePostits();
+      if (currentDocId) {
+        const list = getShelf().map(x => x.id === currentDocId ? { ...x, currentPage, totalPages, progressPct: calcProgress({ currentPage, totalPages }) } : x);
+        localStorage.setItem(STORAGE_SHELF, JSON.stringify(list));
+      }
+      syncDrawSize(); loadDraw(); renderPagePostits();
     }
 
-    document.getElementById('btnPrevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderCurrentPage(); } });
-    document.getElementById('btnNextPage').addEventListener('click', () => { if (currentPage < totalPages) { currentPage++; renderCurrentPage(); } });
+    document.getElementById('btnPrevPage').onclick = () => { if (currentPage > 1) { currentPage--; renderCurrentPage(); } };
+    document.getElementById('btnNextPage').onclick = () => { if (currentPage < totalPages) { currentPage++; renderCurrentPage(); } };
 
     const drawCanvas = document.getElementById('drawCanvas');
     const drawCtx = drawCanvas.getContext('2d');
@@ -881,16 +931,11 @@
       drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
       const saved = JSON.parse(localStorage.getItem(STORAGE_DRAWINGS) || '{}')[`${currentDocId}_p${currentPage}`];
       if (!saved) return;
-      const img = new Image();
-      img.onload = () => drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
-      img.src = saved;
+      const img = new Image(); img.onload = () => drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height); img.src = saved;
     }
     function setTool(t) {
       activeTool = t;
-      ['toolSelect', 'toolPen', 'toolHighlight'].forEach(id => document.getElementById(id).classList.remove('active'));
-      if (t === 'select') document.getElementById('toolSelect').classList.add('active');
-      if (t === 'pen') document.getElementById('toolPen').classList.add('active');
-      if (t === 'highlight') document.getElementById('toolHighlight').classList.add('active');
+      ['toolSelect', 'toolPen', 'toolHighlight'].forEach(id => document.getElementById(id).classList.toggle('active', id === 'tool' + t[0].toUpperCase() + t.slice(1)));
       drawCanvas.classList.toggle('drawing-active', t !== 'select');
     }
     document.getElementById('toolSelect').onclick = () => setTool('select');
@@ -903,108 +948,80 @@
       delete all[`${currentDocId}_p${currentPage}`];
       localStorage.setItem(STORAGE_DRAWINGS, JSON.stringify(all));
     };
-
-    drawCanvas.addEventListener('pointerdown', (e) => {
+    drawCanvas.addEventListener('pointerdown', e => {
       if (activeTool === 'select' || !currentDocId) return;
       isDrawing = true;
       const r = drawCanvas.getBoundingClientRect();
-      drawCtx.beginPath();
-      drawCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
+      drawCtx.beginPath(); drawCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
       drawCtx.lineCap = 'round';
       drawCtx.strokeStyle = activeTool === 'pen' ? '#3A2E25' : 'rgba(246, 212, 92, 0.14)';
       drawCtx.lineWidth = activeTool === 'pen' ? 2.4 : 18;
       drawCanvas.setPointerCapture(e.pointerId);
     });
-    drawCanvas.addEventListener('pointermove', (e) => {
+    drawCanvas.addEventListener('pointermove', e => {
       if (!isDrawing) return;
       const r = drawCanvas.getBoundingClientRect();
-      drawCtx.lineTo(e.clientX - r.left, e.clientY - r.top);
-      drawCtx.stroke();
+      drawCtx.lineTo(e.clientX - r.left, e.clientY - r.top); drawCtx.stroke();
     });
     drawCanvas.addEventListener('pointerup', () => {
-      if (!isDrawing) return;
-      isDrawing = false;
+      if (!isDrawing) return; isDrawing = false;
       const all = JSON.parse(localStorage.getItem(STORAGE_DRAWINGS) || '{}');
       all[`${currentDocId}_p${currentPage}`] = drawCanvas.toDataURL();
       localStorage.setItem(STORAGE_DRAWINGS, JSON.stringify(all));
     });
 
-    document.getElementById('btnAddPagePostit').addEventListener('click', () => {
+    function savePostits(list) {
+      localStorage.setItem(STORAGE_POSTITS, JSON.stringify(list));
+      renderQuickPostits(); renderMural(); renderPagePostits(); updateHubCounts();
+    }
+    function addPostitOnCurrentPage() {
       if (!currentDocName) return alert('Abra um arquivo primeiro.');
       const text = prompt(`Post-it em "${currentDocName}" (Pág. ${currentPage}):`);
       if (!text || !text.trim()) return;
       const list = getPostits();
       list.unshift({ id: 'p_' + Date.now(), docId: currentDocId, docName: currentDocName, page: currentPage, text: text.trim(), x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
       savePostits(list);
-    });
-
-    function renderPagePostits() {
-      const layer = document.getElementById('pagePostitLayer');
-      layer.innerHTML = '';
-      if (!currentDocId) return;
-      const notes = getPostits().filter(p => (p.docId === currentDocId || p.docName === currentDocName) && p.page === currentPage);
-      notes.forEach(note => {
-        const el = document.createElement('div');
-        el.className = 'page-note';
-        el.style.left = (note.x ?? 10) + '%';
-        el.style.top = (note.y ?? 10) + '%';
-        el.innerHTML = `<div class="page-note-header"><span>Pág. ${note.page}</span><button>✕</button></div><div>${escapeHtml(note.text)}</div>`;
-        el.querySelector('button').onclick = () => savePostits(getPostits().filter(x => x.id !== note.id));
-        el.addEventListener('pointerdown', (ev) => {
-          if (ev.target.tagName === 'BUTTON' || activeTool !== 'select') return;
-          const wrap = document.getElementById('pageWrapper').getBoundingClientRect();
-          const rect = el.getBoundingClientRect();
-          const ox = ev.clientX - rect.left, oy = ev.clientY - rect.top;
-          el.setPointerCapture(ev.pointerId);
-          const onMove = (m) => {
-            el.style.left = Math.max(0, Math.min(80, ((m.clientX - wrap.left - ox) / wrap.width) * 100)) + '%';
-            el.style.top = Math.max(0, Math.min(88, ((m.clientY - wrap.top - oy) / wrap.height) * 100)) + '%';
-          };
-          const onUp = () => {
-            el.removeEventListener('pointermove', onMove);
-            el.removeEventListener('pointerup', onUp);
-            localStorage.setItem(STORAGE_POSTITS, JSON.stringify(getPostits().map(x => x.id === note.id ? { ...x, x: parseFloat(el.style.left), y: parseFloat(el.style.top) } : x)));
-          };
-          el.addEventListener('pointermove', onMove);
-          el.addEventListener('pointerup', onUp);
-        });
-        layer.appendChild(el);
-      });
     }
-
-    function renderQuickPostits() {
-      const box = document.getElementById('postitList');
-      box.innerHTML = '';
-      getPostits().slice(0, 12).forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'postit-item';
-        div.innerHTML = `<small>${escapeHtml(p.docName || 'Nota')} ${p.page ? '· Pág. ' + p.page : ''}</small>${escapeHtml(p.text)}<button>✕</button>`;
-        div.querySelector('button').onclick = () => savePostits(getPostits().filter(x => x.id !== p.id));
-        box.appendChild(div);
-      });
-    }
-
-    document.getElementById('btnAddPostit').addEventListener('click', () => {
+    document.getElementById('fabPostit').onclick = addPostitOnCurrentPage;
+    document.getElementById('btnAddPostit').onclick = () => {
       const text = document.getElementById('postitText').value.trim();
       if (!text) return;
       const list = getPostits();
       list.unshift({ id: 'p_' + Date.now(), docId: currentDocId || '', text, docName: currentDocName || 'Notas Gerais', page: currentDocName ? currentPage : null, x: 12, y: 12, createdAt: new Date().toLocaleDateString('pt-BR') });
       document.getElementById('postitText').value = '';
       savePostits(list);
-    });
-
+    };
+    function renderPagePostits() {
+      const layer = document.getElementById('pagePostitLayer');
+      layer.innerHTML = '';
+      if (!currentDocId) return;
+      getPostits().filter(p => (p.docId === currentDocId || p.docName === currentDocName) && p.page === currentPage).forEach(note => {
+        const el = document.createElement('div');
+        el.className = 'page-note';
+        el.style.left = (note.x ?? 10) + '%'; el.style.top = (note.y ?? 10) + '%';
+        el.innerHTML = `<div class="page-note-header"><span>Pág. ${note.page}</span><button>✕</button></div><div>${escapeHtml(note.text)}</div>`;
+        el.querySelector('button').onclick = () => savePostits(getPostits().filter(x => x.id !== note.id));
+        layer.appendChild(el);
+      });
+    }
+    function renderQuickPostits() {
+      const box = document.getElementById('postitList'); box.innerHTML = '';
+      getPostits().slice(0, 12).forEach(p => {
+        const div = document.createElement('div'); div.className = 'postit-item';
+        div.innerHTML = `<small>${escapeHtml(p.docName || 'Nota')} ${p.page ? '· Pág. ' + p.page : ''}</small>${escapeHtml(p.text)}<button>✕</button>`;
+        div.querySelector('button').onclick = () => savePostits(getPostits().filter(x => x.id !== p.id));
+        box.appendChild(div);
+      });
+    }
     function renderMural() {
       const list = getPostits();
-      const filter = document.getElementById('muralFilterBook');
-      const cur = filter.value;
+      const filter = document.getElementById('muralFilterBook'); const cur = filter.value;
       const books = [...new Set(list.map(p => p.docName || 'Notas Gerais'))];
       filter.innerHTML = '<option value="all">Todas as obras</option>' + books.map(b => `<option ${b === cur ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('');
       const q = document.getElementById('muralSearch').value.trim().toLowerCase();
-      const board = document.getElementById('corkboard');
-      board.innerHTML = '';
+      const board = document.getElementById('corkboard'); board.innerHTML = '';
       list.filter(p => (filter.value === 'all' || p.docName === filter.value) && (!q || p.text.toLowerCase().includes(q))).forEach(p => {
-        const card = document.createElement('div');
-        card.className = 'mural-card';
+        const card = document.createElement('div'); card.className = 'mural-card';
         card.innerHTML = `<div class="mural-meta">${escapeHtml(p.docName || 'Notas')} ${p.page ? '· Pág. ' + p.page : ''}</div><div class="mural-text">${escapeHtml(p.text)}</div>`;
         board.appendChild(card);
       });
@@ -1012,100 +1029,19 @@
     document.getElementById('muralFilterBook').onchange = renderMural;
     document.getElementById('muralSearch').oninput = renderMural;
 
-    function populateSheetBookOptions(selectedTitle = '') {
-      const sel = document.getElementById('sheetBookSelect');
-      sel.innerHTML = '<option value="">Obra vinculada (opcional)</option>' +
-        getShelf().map(b => `<option value="${escapeHtml(b.title)}" ${b.title === selectedTitle ? 'selected' : ''}>${escapeHtml(b.title)}</option>`).join('');
-    }
-
     function openSheet(entry = null) {
       editingEntryId = entry?.id || null;
-      document.getElementById('sheetModalTitle').textContent = editingEntryId ? 'Editar folha de caderno' : 'Nova folha de caderno';
+      document.getElementById('sheetModalTitle').textContent = editingEntryId ? 'Editar folha' : 'Nova folha';
       document.getElementById('sheetTitleInput').value = entry?.title || '';
       document.getElementById('sheetMoodSelect').value = entry?.mood || 'Contemplativo';
       document.getElementById('ruledEditor').innerHTML = entry?.html || '';
-      draftOverlays = entry?.overlays ? JSON.parse(JSON.stringify(entry.overlays)) : [];
-      populateSheetBookOptions(entry?.bookTitle || '');
-      renderSheetOverlays();
+      const sel = document.getElementById('sheetBookSelect');
+      sel.innerHTML = '<option value="">Obra vinculada (opcional)</option>' + getShelf().map(b => `<option value="${escapeHtml(b.title)}" ${b.title === entry?.bookTitle ? 'selected' : ''}>${escapeHtml(b.title)}</option>`).join('');
       document.getElementById('sheetBackdrop').classList.add('open');
     }
     function closeSheet() { document.getElementById('sheetBackdrop').classList.remove('open'); }
-
-    function renderSheetOverlays() {
-      const layer = document.getElementById('sheetOverlayLayer');
-      const paper = document.getElementById('ruledPaper');
-      layer.innerHTML = '';
-      draftOverlays.forEach(item => {
-        const wrap = document.createElement('div');
-        wrap.className = 'sheet-item';
-        wrap.style.left = (item.x ?? 12) + '%';
-        wrap.style.top = (item.y ?? 12) + '%';
-        wrap.innerHTML = item.type === 'sticker'
-          ? `<span class="sheet-sticker">${escapeHtml(item.value)}</span><button class="remove-item">✕</button>`
-          : `<img class="sheet-photo" src="${item.value}" alt="Imagem anexada" /><button class="remove-item">✕</button>`;
-        wrap.querySelector('.remove-item').onclick = (e) => { e.stopPropagation(); draftOverlays = draftOverlays.filter(o => o.id !== item.id); renderSheetOverlays(); };
-        wrap.addEventListener('pointerdown', (e) => {
-          if (e.target.classList.contains('remove-item')) return;
-          const pRect = paper.getBoundingClientRect(), iRect = wrap.getBoundingClientRect();
-          const ox = e.clientX - iRect.left, oy = e.clientY - iRect.top;
-          wrap.setPointerCapture(e.pointerId);
-          const onMove = (m) => {
-            wrap.style.left = Math.max(4, Math.min(84, ((m.clientX - pRect.left - ox) / pRect.width) * 100)) + '%';
-            wrap.style.top = Math.max(2, Math.min(82, ((m.clientY - pRect.top - oy) / pRect.height) * 100)) + '%';
-          };
-          const onUp = () => { wrap.removeEventListener('pointermove', onMove); wrap.removeEventListener('pointerup', onUp); item.x = parseFloat(wrap.style.left); item.y = parseFloat(wrap.style.top); };
-          wrap.addEventListener('pointermove', onMove);
-          wrap.addEventListener('pointerup', onUp);
-        });
-        layer.appendChild(wrap);
-      });
-    }
-
-    function wrapSelectionWithClass(cls) {
-      const sel = window.getSelection();
-      if (!sel || !sel.rangeCount || sel.isCollapsed) return;
-      const mark = document.createElement('mark');
-      mark.className = cls;
-      try { sel.getRangeAt(0).surroundContents(mark); } catch { document.execCommand('hiliteColor', false, '#F6D45C'); }
-      sel.removeAllRanges();
-    }
-
-    async function compressImageFile(file, maxWidth = 700) {
-      const dataUrl = await blobToDataUrl(file);
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxWidth / img.width);
-          const c = document.createElement('canvas');
-          c.width = Math.round(img.width * scale);
-          c.height = Math.round(img.height * scale);
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/jpeg', 0.72));
-        };
-        img.src = dataUrl;
-      });
-    }
-
     document.getElementById('btnOpenNewSheet').onclick = () => openSheet(null);
     document.getElementById('btnCloseSheet').onclick = closeSheet;
-    document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => document.execCommand(b.dataset.cmd, false, null));
-    document.getElementById('btnHlYellow').onclick = () => wrapSelectionWithClass('hl-amarelo');
-    document.getElementById('btnHlOlive').onclick = () => wrapSelectionWithClass('hl-oliva');
-    document.querySelectorAll('[data-sticker]').forEach(b => b.onclick = () => {
-      draftOverlays.push({ id: 'ov_' + Date.now() + Math.random().toString(36).slice(2, 5), type: 'sticker', value: b.dataset.sticker, x: 58 + (draftOverlays.length * 4) % 22, y: 12 + (draftOverlays.length * 9) % 45 });
-      renderSheetOverlays();
-    });
-
-    const sheetImageInput = document.getElementById('sheetImageInput');
-    document.getElementById('btnAddSheetImage').onclick = () => sheetImageInput.click();
-    sheetImageInput.onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      draftOverlays.push({ id: 'ov_' + Date.now(), type: 'image', value: await compressImageFile(file), x: 45, y: 18 });
-      renderSheetOverlays();
-      sheetImageInput.value = '';
-    };
-
     document.getElementById('btnSaveSheet').onclick = () => {
       const entry = {
         id: editingEntryId || ('j_' + Date.now()),
@@ -1113,49 +1049,31 @@
         bookTitle: document.getElementById('sheetBookSelect').value,
         mood: document.getElementById('sheetMoodSelect').value,
         html: document.getElementById('ruledEditor').innerHTML,
-        overlays: draftOverlays,
+        overlays: [],
         updatedAt: new Date().toLocaleDateString('pt-BR')
       };
       const list = getJournal();
       const idx = list.findIndex(x => x.id === entry.id);
       if (idx >= 0) list[idx] = entry; else list.unshift(entry);
-      saveJournalSafe(list);
-      closeSheet();
+      localStorage.setItem(STORAGE_JOURNAL, JSON.stringify(list));
+      renderJournal(); updateHubCounts(); closeSheet();
     };
-
     function renderJournal() {
-      const grid = document.getElementById('journalGrid');
-      const list = getJournal();
-      if (!list.length) {
-        grid.innerHTML = '<div class="card"><p>Nenhuma página criada ainda. Clique em <strong>+ Nova página</strong> para abrir sua folha de caderno.</p></div>';
-        return;
-      }
+      const grid = document.getElementById('journalGrid'); const list = getJournal();
+      if (!list.length) { grid.innerHTML = '<div class="card"><p>Nenhuma página criada ainda.</p></div>'; return; }
       grid.innerHTML = '';
       list.forEach(entry => {
-        const tmp = document.createElement('div');
-        tmp.innerHTML = entry.html || '';
-        const excerpt = (tmp.textContent || '').trim() || `Sem texto (${entry.overlays?.length || 0} item(ns) visual(is))`;
-        const card = document.createElement('div');
-        card.className = 'journal-card';
-        card.innerHTML = `
-          <div class="journal-meta"><span>${escapeHtml(entry.mood || 'Registro')}</span><span>${escapeHtml(entry.updatedAt || '')}</span></div>
-          <div class="journal-title">${escapeHtml(entry.title)}</div>
-          ${entry.bookTitle ? `<div style="font-size:0.78rem; color:var(--oliva); font-weight:600;">📖 ${escapeHtml(entry.bookTitle)}</div>` : ''}
-          <div class="journal-excerpt">${escapeHtml(excerpt)}</div>
-          <div class="journal-actions"><button class="action-btn edit-btn">Editar folha</button><button class="icon-btn del-btn">Excluir</button></div>
-        `;
+        const tmp = document.createElement('div'); tmp.innerHTML = entry.html || '';
+        const card = document.createElement('div'); card.className = 'journal-card';
+        card.innerHTML = `<div class="journal-meta"><span>${escapeHtml(entry.mood)}</span><span>${escapeHtml(entry.updatedAt || '')}</span></div><div class="journal-title">${escapeHtml(entry.title)}</div><div class="journal-excerpt">${escapeHtml(tmp.textContent || '')}</div><div class="journal-actions"><button class="action-btn edit-btn">Editar</button><button class="icon-btn del-btn">Excluir</button></div>`;
         card.querySelector('.edit-btn').onclick = () => openSheet(entry);
-        card.querySelector('.del-btn').onclick = () => saveJournalSafe(getJournal().filter(x => x.id !== entry.id));
+        card.querySelector('.del-btn').onclick = () => { localStorage.setItem(STORAGE_JOURNAL, JSON.stringify(getJournal().filter(x => x.id !== entry.id))); renderJournal(); updateHubCounts(); };
         grid.appendChild(card);
       });
     }
 
-    // Exportar / Importar JSON pela barra lateral
-    const exportBtn = document.getElementById('btnExportJson');
-    const importBtn = document.getElementById('btnImportJson');
-    const importInput = document.getElementById('importJsonInput');
-
-    exportBtn.addEventListener('click', () => {
+    // Exportar / Importar JSON
+    function exportJsonBackup() {
       const keys = Object.keys(localStorage).filter(k => k.includes('obraslidas'));
       const payload = { app: 'obraslidas', exportedAt: new Date().toISOString(), localStorage: {} };
       for (const k of keys) {
@@ -1164,22 +1082,20 @@
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `backup-obraslidas-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      const a = document.createElement('a'); a.href = url; a.download = `backup-obraslidas-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
+    }
+    document.getElementById('btnExportJson').onclick = exportJsonBackup;
+    document.getElementById('btnBannerBackup').onclick = exportJsonBackup;
+    document.getElementById('btnAssistantExport').onclick = exportJsonBackup;
 
-    importBtn.addEventListener('click', () => importInput.click());
-    importInput.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+    const importInput = document.getElementById('importJsonInput');
+    document.getElementById('btnImportJson').onclick = () => importInput.click();
+    importInput.onchange = async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
       try {
-        const raw = (await file.text()).replace(/^\uFEFF/, '').trim();
-        const parsed = JSON.parse(raw);
+        const parsed = JSON.parse((await file.text()).replace(/^\uFEFF/, '').trim());
         const map = parsed && typeof parsed.localStorage === 'object' ? parsed.localStorage : parsed;
         let restored = 0;
         for (const [k, v] of Object.entries(map || {})) {
@@ -1188,20 +1104,25 @@
           restored++;
         }
         if (!restored) return alert('Nenhuma chave do Obras Lidas foi encontrada nesse JSON.');
-        alert(`Backup restaurado (${restored} chave(s)). A página será recarregada.`);
+        alert(`Backup restaurado (${restored} chave(s)). Recarregando...`);
         location.reload();
-      } catch (err) {
-        alert('Arquivo JSON inválido: ' + (err.message || err));
-      } finally {
-        importInput.value = '';
-      }
-    });
+      } catch (err) { alert('JSON inválido: ' + (err.message || err)); }
+      finally { importInput.value = ''; }
+    };
+
+    // Assistente virtual
+    const drawer = document.getElementById('assistantDrawer');
+    document.getElementById('btnAssistantToggle').onclick = () => drawer.classList.toggle('open');
+    document.getElementById('btnAssistantClose').onclick = () => drawer.classList.remove('open');
+    document.getElementById('btnAssistantHub').onclick = () => { drawer.classList.remove('open'); switchTab('inicio'); };
+    document.getElementById('btnAssistantReview').onclick = () => {
+      drawer.classList.remove('open');
+      switchTab('diario');
+      openSheet({ bookTitle: currentDocName, title: currentDocName ? `Resenha — ${currentDocName}` : '' });
+    };
 
     setTool('select');
-    renderShelf();
-    renderQuickPostits();
-    renderMural();
-    renderJournal();
+    renderShelf(); renderQuickPostits(); renderMural(); renderJournal(); updateHubCounts();
   </script>
 </body>
 </html>
