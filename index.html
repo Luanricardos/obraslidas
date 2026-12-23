@@ -45,7 +45,7 @@
       border-right: 1px solid var(--borda);
       display: flex;
       flex-direction: column;
-      padding: 22px 16px;
+      padding: 22px 16px 76px;
       flex-shrink: 0;
       transition: margin-left 0.25s ease;
     }
@@ -112,7 +112,7 @@
     }
     .icon-btn.active { background: var(--terracota); color: #fff; border-color: var(--terracota); }
 
-    .content-scroll { flex: 1; overflow-y: auto; padding: 22px; }
+    .content-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px; }
     .tab-panel { display: none; max-width: 1060px; margin: 0 auto; }
     .tab-panel.active { display: block; }
     #tab-leitor.active { max-width: 100%; }
@@ -198,17 +198,17 @@
       background: #E7DFCE;
       border: 1px solid var(--borda);
       border-radius: var(--raio);
-      padding: 18px;
+      padding: 12px;
       min-height: 520px;
-      overflow: auto;
+      overflow-y: auto;
+      overflow-x: hidden;
       touch-action: pan-y;
     }
 
-    /* Zonas laterais discretas para virar página por toque */
     .tap-zone {
       position: sticky;
       top: 0;
-      width: 56px;
+      width: 44px;
       min-height: 460px;
       flex-shrink: 0;
       display: none;
@@ -216,7 +216,7 @@
       justify-content: center;
       background: transparent;
       border: none;
-      color: rgba(58, 46, 37, 0.28);
+      color: rgba(58, 46, 37, 0.25);
       font-size: 1.3rem;
       cursor: pointer;
       z-index: 7;
@@ -228,28 +228,33 @@
 
     .page-wrapper {
       position: relative;
-      display: inline-block;
+      display: block;
       background: #FFFDF8;
       box-shadow: 0 8px 28px rgba(58, 46, 37, 0.16);
-      max-width: 100%;
+      width: 100%;
+      max-width: 720px;
+      min-width: 0;
     }
-    #pdfCanvas { display: block; max-width: 100%; height: auto; }
+    #pdfCanvas { display: block; width: 100%; max-width: 100%; height: auto; }
 
     #textContentBox {
       display: none;
-      width: min(720px, 78vw);
+      width: 100%;
+      max-width: 720px;
       min-height: 540px;
-      padding: 34px 36px;
+      padding: 26px 24px;
       background: #FFFDF8;
       font-family: 'Lora', serif;
       font-size: 1.05rem;
       line-height: 1.82;
       white-space: normal;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
+      word-break: normal;
+      hyphens: auto;
     }
-    #textContentBox p { margin-bottom: 1.05em; text-align: justify; }
+    #textContentBox p { margin-bottom: 1.05em; text-align: left; }
 
-    #imagePreview { display: none; max-width: min(820px, 82vw); height: auto; }
+    #imagePreview { display: none; width: 100%; max-width: 100%; height: auto; }
 
     #drawCanvas {
       position: absolute;
@@ -265,17 +270,18 @@
     #drawCanvas.drawing-active { pointer-events: auto; z-index: 4; }
 
     #pageWriteLayer {
+      display: none;
       position: absolute;
       inset: 0;
       z-index: 3;
       pointer-events: none;
-      padding: 28px 34px;
+      padding: 24px;
     }
-    #pageWriteLayer.writing-active { pointer-events: auto; z-index: 5; }
+    #pageWriteLayer.writing-active { display: block; pointer-events: auto; z-index: 5; }
     .page-writer {
       width: 100%;
       min-height: 180px;
-      background: rgba(252, 249, 242, 0.94);
+      background: rgba(252, 249, 242, 0.96);
       border: 1.5px dashed var(--terracota);
       border-radius: 10px;
       padding: 14px 16px;
@@ -291,7 +297,7 @@
     .page-note {
       position: absolute;
       width: 185px;
-      background: rgba(248, 232, 166, 0.9);
+      background: rgba(248, 232, 166, 0.92);
       border: 1px solid #DFC772;
       border-radius: 8px;
       padding: 10px;
@@ -326,8 +332,8 @@
 
     .assistant-fab {
       position: fixed;
-      left: 16px;
-      bottom: 16px;
+      left: 12px;
+      bottom: 12px;
       z-index: 920;
       background: var(--cafe);
       color: #FCF9F2;
@@ -341,9 +347,9 @@
     }
     .assistant-drawer {
       position: fixed;
-      left: 16px;
-      bottom: 62px;
-      width: min(310px, calc(100vw - 32px));
+      left: 12px;
+      bottom: 58px;
+      width: min(310px, calc(100vw - 24px));
       background: var(--bg-cartao);
       border: 1px solid var(--borda);
       border-radius: var(--raio);
@@ -360,7 +366,12 @@
 
     body.focus-mode .sidebar { margin-left: -244px; }
     body.focus-mode .postit-panel, body.hide-postits .postit-panel { margin-right: -272px; }
-    @media (max-width: 900px) { .postit-panel { display: none; } .sidebar { width: 202px; } .tap-zone { width: 42px; } }
+    @media (max-width: 900px) {
+      .postit-panel { display: none; }
+      .sidebar { width: 196px; padding-bottom: 76px; }
+      .tap-zone { width: 34px; }
+      #textContentBox { padding: 20px 16px; }
+    }
   </style>
 </head>
 <body>
@@ -567,6 +578,9 @@
     }
 
     const drawer = document.getElementById('assistantDrawer');
+    const writeLayer = document.getElementById('pageWriteLayer');
+    const pageWriter = document.getElementById('pageWriter');
+
     function switchTab(tab) {
       drawer.classList.remove('open');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -646,7 +660,8 @@
       document.getElementById('textContentBox').innerHTML = '';
       document.getElementById('imagePreview').removeAttribute('src');
       document.getElementById('pagePostitLayer').innerHTML = '';
-      document.getElementById('pageWriter').innerHTML = '';
+      pageWriter.innerHTML = '';
+      writeLayer.classList.remove('writing-active');
     }
 
     function splitTextIntoPages(paragraphs, wordsPerPage = 360) {
@@ -740,10 +755,11 @@
 
     async function loadFileObject(file, docId, startPage = 1) {
       resetReaderState();
+      setTool('select');
       currentDocId = docId; currentDocName = file.name; currentPage = Math.max(1, startPage);
       document.getElementById('docNameLabel').textContent = file.name;
       document.getElementById('readerEmpty').style.display = 'none';
-      document.getElementById('pageWrapper').style.display = 'inline-block';
+      document.getElementById('pageWrapper').style.display = 'block';
       document.getElementById('readerStatus').textContent = 'Carregando...';
 
       const pdfCanvas = document.getElementById('pdfCanvas');
@@ -811,8 +827,8 @@
         const canvas = document.getElementById('pdfCanvas');
         canvas.width = Math.round(baseVp.width * dpr);
         canvas.height = Math.round(baseVp.height * dpr);
-        canvas.style.width = Math.round(baseVp.width) + 'px';
-        canvas.style.height = Math.round(baseVp.height) + 'px';
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
         const ctx = canvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         pdfRenderTask = page.render({ canvasContext: ctx, viewport: baseVp });
@@ -840,7 +856,6 @@
     document.getElementById('btnFontMinus').onclick = () => { fontSizeRem = Math.max(0.85, +(fontSizeRem - 0.1).toFixed(2)); renderCurrentPage(); };
     document.getElementById('btnFontPlus').onclick = () => { fontSizeRem = Math.min(1.55, +(fontSizeRem + 0.1).toFixed(2)); renderCurrentPage(); };
 
-    // Deslize (tablet) e setas do teclado
     const readerStage = document.getElementById('readerStage');
     let touchStartX = 0, touchStartY = 0;
     readerStage.addEventListener('touchstart', (e) => {
@@ -866,9 +881,6 @@
       if (e.key === 'ArrowLeft') goPrevPage();
     });
 
-    // Escrever na página
-    const writeLayer = document.getElementById('pageWriteLayer');
-    const pageWriter = document.getElementById('pageWriter');
     function loadPageWrite() {
       pageWriter.innerHTML = getPageWrites()[`${currentDocId}_p${currentPage}`] || '';
     }
@@ -881,7 +893,6 @@
       localStorage.setItem(STORAGE_PAGE_WRITES, JSON.stringify(all));
     });
 
-    // Desenho e marca-texto
     const drawCanvas = document.getElementById('drawCanvas');
     const drawCtx = drawCanvas.getContext('2d');
     function syncDrawSize() {
@@ -935,7 +946,6 @@
       localStorage.setItem(STORAGE_DRAWINGS, JSON.stringify(all));
     });
 
-    // Citações
     function saveSelectedQuote() {
       const selText = (window.getSelection()?.toString() || '').trim();
       const text = selText || prompt('Cole ou digite a citação:')?.trim();
@@ -960,7 +970,6 @@
       });
     }
 
-    // Post-its
     function savePostits(list) {
       localStorage.setItem(STORAGE_POSTITS, JSON.stringify(list));
       renderQuickPostits(); renderMural(); renderPagePostits(); updateAssistant();
@@ -1017,7 +1026,6 @@
     document.getElementById('muralFilterBook').onchange = renderMural;
     document.getElementById('muralSearch').oninput = renderMural;
 
-    // Backup JSON
     function exportJsonBackup() {
       const keys = Object.keys(localStorage).filter(k => k.includes('obraslidas'));
       const payload = { app: 'obraslidas', exportedAt: new Date().toISOString(), localStorage: {} };
@@ -1054,7 +1062,6 @@
       finally { importInput.value = ''; }
     };
 
-    // Assistente virtual
     document.getElementById('btnAssistantToggle').onclick = () => drawer.classList.toggle('open');
     document.getElementById('btnAssistantClose').onclick = () => drawer.classList.remove('open');
     document.getElementById('btnAssistantQuote').onclick = () => { drawer.classList.remove('open'); saveSelectedQuote(); };
